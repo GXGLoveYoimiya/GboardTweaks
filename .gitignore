@@ -1,0 +1,9 @@
+# 编译产物
+build/
+*.apk
+*.zip
+*.idsig
+# 签名密钥不进版本库（在 _toolchain）
+*.keystore
+*.jks
+*.keystore.properties
