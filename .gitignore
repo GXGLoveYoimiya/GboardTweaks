@@ -12,3 +12,7 @@ local.properties
 *.jks
 *.keystore.properties
 .kotlin/
+# 内部交接/任务文档（含本机路径，不公开）
+HANDOFF.md
+docs_ag_*.md
+DICT_SPEC.md
