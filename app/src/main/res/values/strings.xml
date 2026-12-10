@@ -1,0 +1,190 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">Gboard Tweaks</string>
+    <string name="xposed_description">Pinyin: keep what you type when it has uppercase letters; date, time and calculator suggestions. Japanese: half-width letters and digits, 12-key flick hints. Image theme accent color, longer clipboard history, pasted items move to top. Self-check</string>
+
+    <!-- Common -->
+    <string name="common_back">Back</string>
+    <string name="common_cancel">Cancel</string>
+    <string name="common_ok">OK</string>
+    <string name="common_not_shared_warning">⚠ Keyboard cannot read these settings yet. Enable \"Gboard Tweaks\" in LSPosed, select Gboard in scope, then force-close and reopen this app.</string>
+    <string name="common_number_range_error">Enter a number between %1$d and %2$d</string>
+    <string name="common_restart_ok">Gboard restarted. Reopen the keyboard to apply</string>
+    <string name="common_restart_fail">Restart failed: no root access. Force stop Gboard in system settings</string>
+
+    <!-- Main screen -->
+    <string name="main_status_title">Self-check</string>
+    <string name="main_status_subtitle">Check which features work on this Gboard version</string>
+    <string name="main_restart_gboard">Restart Gboard</string>
+    <string name="main_section_features">Features</string>
+    <string name="main_pinyin_subtitle">Uppercase, date &amp; time, math</string>
+    <string name="main_ja_subtitle">Half-width, 12-key flick hints</string>
+    <string name="main_clip_subtitle">Retention, item limit, paste to top</string>
+    <string name="main_footer_note">Enable this module in LSPosed and select Gboard in its scope.</string>
+
+    <!-- Sub pages -->
+    <string name="sub_simp_pinyin">Simplified Pinyin</string>
+    <string name="sub_trad_pinyin">Traditional Pinyin</string>
+    <string name="sub_japanese">Japanese</string>
+    <string name="sub_clipboard">Clipboard</string>
+
+    <!-- Pinyin settings -->
+    <string name="sub_simp_pinyin_header">Simplified Chinese · Pinyin QWERTY</string>
+    <string name="sub_trad_pinyin_header">Traditional Chinese · Pinyin</string>
+    <string name="sub_py_caps_filter_title">Only show what you typed when uppercase</string>
+    <string name="sub_py_caps_filter_sub">When typing uppercase letters, show only what you typed without English suggestions. Space or tapping commits raw text</string>
+    <string name="sub_py_caps_commit_title">Commit raw text on punctuation or Enter</string>
+    <string name="sub_py_caps_commit_sub">When uppercase letters are present, punctuation or Enter commits the raw text without spaces</string>
+    <string name="sub_py_caps_digits_title">Keep digits in composing</string>
+    <string name="sub_py_caps_digits_sub">When uppercase letters are present, digits stay in the composing text (e.g. ABC123) instead of committing immediately</string>
+    <string name="sub_py_preview_title">Remove spaces in composing preview</string>
+    <string name="sub_py_preview_sub_simp">Hide spaces in composing Pinyin with uniform text color</string>
+    <string name="sub_py_preview_sub_trad">Hide spaces in composing Pinyin while keeping text color</string>
+    <string name="sub_py_time_title">Show time &amp; date on shijian / riqi</string>
+    <string name="sub_py_time_sub">Shows current time or today\'s date at the 5th suggestion slot, with more formats when expanded</string>
+    <string name="sub_py_dot_title">Turn 「。」 into 「.」 after digits</string>
+    <string name="sub_py_dot_sub">Right after typing a digit, the bottom-right 「。」 key switches to 「.」 for decimals like 3.14. Reverts on other keys or delete</string>
+    <string name="sub_py_calc_title">Calculate expressions</string>
+    <string name="sub_py_calc_sub">Type 12*3.5+8= to see the result in suggestions; tap to append after =</string>
+    <string name="sub_py_caps_note">The first four options only apply when uppercase letters are typed; all-lowercase Pinyin works as usual.</string>
+
+    <!-- Japanese settings -->
+    <string name="sub_ja_half_title">Half-width letters &amp; digits by default</string>
+    <string name="sub_ja_half_sub">Type half-width letters and digits in Japanese by default; full-width remains in suggestions. Restart Gboard to apply</string>
+    <string name="sub_ja_flick_kana_title">12-key: show flick hints on kana keys</string>
+    <string name="sub_ja_flick_kana_sub">Show flick characters around each kana key without long-pressing</string>
+    <string name="sub_ja_flick_alpha_title">12-key: show flick hints on ABC/123 keys</string>
+    <string name="sub_ja_flick_alpha_sub">In English and number modes, show the tap character in the center and flick characters around it</string>
+
+    <!-- Clipboard settings -->
+    <string name="clip_enhance_title">Keep longer &amp; save more</string>
+    <string name="clip_enhance_sub">Gboard normally keeps items for 1 hour, shows 5 recent items, and pins up to 100. Enable to use the limits below and pin up to 500</string>
+    <string name="clip_paste_top_title">Move to top on paste</string>
+    <string name="clip_paste_top_sub">Pasting an item from the clipboard moves it to the top next time you open it</string>
+    <string name="clip_hours_title">Retention time</string>
+    <string name="clip_hours_1">1 hour (Gboard default)</string>
+    <string name="clip_hours_24">1 day</string>
+    <string name="clip_hours_72">3 days</string>
+    <string name="clip_hours_168">7 days</string>
+    <string name="clip_hours_720">30 days</string>
+    <string name="clip_hours_forever">Forever</string>
+    <plurals name="clip_hours_custom">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <string name="clip_max_title">Max saved items</string>
+    <string name="clip_max_5">5 items (Gboard default)</string>
+    <plurals name="clip_max_count">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+    <string name="clip_max_custom">Custom…</string>
+    <string name="clip_max_custom_current">Custom (current: %1$d)</string>
+    <string name="clip_max_dialog_title">Custom item limit</string>
+    <string name="clip_max_dialog_label">Count (1–9999)</string>
+    <string name="clip_note">Pinned items never expire.</string>
+
+    <!-- Theme accent -->
+    <string name="accent_title">Theme accent color</string>
+    <string name="accent_desc">Only applies to custom image themes. Changes the color of the Enter key, active keys, indicators, and similar elements.</string>
+    <string name="accent_section_source">Color source</string>
+    <string name="accent_mode_off">Gboard default</string>
+    <string name="accent_mode_wallpaper">Follow system color</string>
+    <string name="accent_mode_image">Extract from theme image</string>
+    <string name="accent_mode_custom">Custom color</string>
+    <string name="accent_section_tone">Tone</string>
+    <string name="accent_tone_light">Light</string>
+    <string name="accent_tone_mid">Medium</string>
+    <string name="accent_tone_dark">Dark</string>
+    <string name="accent_wallpaper_unsupported">Dynamic color is not supported on this system</string>
+    <string name="accent_image_loading">Reading theme image…</string>
+    <string name="accent_image_err_no_root">Cannot read current theme (root access may be missing)</string>
+    <string name="accent_image_err_not_image">Current theme is not a custom image theme</string>
+    <string name="accent_image_err_no_file">Theme file not found</string>
+    <string name="accent_image_err_no_bg">This theme has no background image</string>
+    <string name="accent_image_err_read">Read failed: %1$s</string>
+    <string name="accent_image_fallback_note">If unavailable, the keyboard will fall back to system color</string>
+    <string name="accent_section_pick">Pick a color</string>
+    <string name="accent_hex_label">Hex</string>
+    <string name="accent_rgb_r">R</string>
+    <string name="accent_rgb_g">G</string>
+    <string name="accent_rgb_b">B</string>
+    <string name="accent_section_entry">Entry</string>
+    <string name="accent_entry_title">Show entry in Gboard settings</string>
+    <string name="accent_entry_sub">Added below \"Theme\" in Gboard settings; restart Gboard to show</string>
+    <string name="accent_apply">Apply</string>
+    <string name="accent_summary_wallpaper">System · %1$s</string>
+    <string name="accent_summary_image">Theme image · %1$s</string>
+    <string name="accent_summary_custom">Custom #%1$s</string>
+
+    <!-- Status / Self-check -->
+    <string name="status_title">Self-check</string>
+    <string name="status_loading">Reading…</string>
+    <string name="status_restarting">Restarting Gboard…</string>
+    <string name="status_recheck_btn">Restart Gboard and check again</string>
+    <string name="status_empty">No check results found.\nRoot access may be missing, the module may not be enabled in LSPosed, or Gboard hasn\'t been restarted since enabling. Tap the button below to restart Gboard and try again.</string>
+    <string name="status_gboard_version">Gboard version: %1$s</string>
+    <string name="status_time_format">MMM d, HH:mm</string>
+    <string name="status_time_unknown">Unknown</string>
+    <string name="status_checked_at">Checked at %1$s (last Gboard start)</string>
+    <string name="status_result_ok_only">Result: %1$d OK</string>
+    <string name="status_result_with_bad">Result: %1$d OK, %2$d failed</string>
+    <string name="status_outdated">Results are from before the module update. Restart Gboard to refresh.</string>
+    <string name="status_footer_note">✓ means the feature works; ✗ means it is incompatible with this Gboard version and needs an update. Disabled features are also checked.</string>
+
+    <!-- Status item names -->
+    <string name="status_name_clip">Clipboard</string>
+    <string name="status_name_clip_paste_top">Clipboard: Move to top on paste</string>
+    <string name="status_name_clip_retention">Clipboard: Retention time</string>
+    <string name="status_name_clip_count">Clipboard: Item limit</string>
+    <string name="status_name_clip_cleanup">Clipboard: Expiration cleanup</string>
+    <string name="status_name_accent_color">Theme: Accent color</string>
+    <string name="status_name_accent_entry">Theme: Gboard settings entry</string>
+    <string name="status_name_ja_flick">Japanese: 12-key flick hints</string>
+    <string name="status_name_ja_halfwidth">Japanese: Half-width letters &amp; digits</string>
+    <string name="status_name_py_time">Pinyin: Time &amp; date on shijian / riqi</string>
+    <string name="status_name_py_dot">Pinyin: 「。」 to 「.」 after digits</string>
+    <string name="status_name_py_calc">Pinyin: Calculate expressions</string>
+    <string name="status_name_py_caps_filter">Pinyin: Only show what you typed when uppercase</string>
+    <string name="status_name_py_preview_nospace">Pinyin: Remove spaces in preview</string>
+    <string name="status_name_py_caps_commit">Pinyin: Commit raw text on punctuation/Enter</string>
+    <string name="status_name_py_caps_digits">Pinyin: Keep digits in composing</string>
+    <string name="status_name_py_trad">Traditional Pinyin</string>
+
+    <!-- Status item details -->
+    <string name="status_detail_class_not_found">Class not found</string>
+    <string name="status_detail_class_not_found_incompat">Class not found, incompatible Gboard version</string>
+    <string name="status_detail_method_not_found_incompat">Method not found, incompatible Gboard version</string>
+    <string name="status_detail_paste_method_not_found">Paste method not found</string>
+    <string name="status_detail_old_list_path_not_found">Legacy list path not found; some views may still show only 5 items</string>
+    <string name="status_detail_cleanup_method_not_found">Cleanup method not found; pinned items may still be limited to 100</string>
+    <string name="status_detail_key_view_class_not_found">Key view class not found</string>
+    <string name="status_detail_field_not_found">Field not found: %1$s</string>
+    <string name="status_detail_init_failed">Init failed: %1$s</string>
+    <string name="status_detail_init_failed_short">Init failed</string>
+    <string name="status_detail_pinyin_proc_not_found">Pinyin processor class not found</string>
+    <string name="status_detail_internal_method_not_found">Internal method not found</string>
+    <string name="status_detail_cand_class_mismatch">Candidate class structure mismatch</string>
+    <string name="status_detail_batch_method_not_found">Candidate batch method not found</string>
+    <string name="status_detail_ratio">%1$s/%2$s</string>
+    <string name="status_detail_digit_hooks">%1$s hooked</string>
+    <string name="status_detail_trad_digit_not_hooked">Digit intercept not hooked</string>
+    <string name="status_detail_trad_proc_not_found">Traditional Pinyin processor not found</string>
+    <string name="status_detail_bytestring_factory_not_found">ByteString factory method not found</string>
+    <string name="status_detail_config_builder_not_found">Config builder method not found</string>
+    <string name="status_detail_key_class_mismatch">Key class structure mismatch</string>
+    <string name="status_detail_key_entry_not_found">Key entry not found (%1$s/%2$s)</string>
+    <string name="status_detail_cursor_method_not_found">Cursor change method not found</string>
+    <string name="status_detail_style_class_not_found">Style class not found</string>
+    <string name="status_detail_style_method_not_found">Style method not found</string>
+    <string name="status_detail_pref_class_not_found">Preference class not found</string>
+    <string name="status_detail_pref_add_method_not_found">Preference list method not found</string>
+    <string name="main_section_other">Other</string>
+    <string name="main_language_title">Language</string>
+    <string name="lang_system">Follow system</string>
+    <!-- 语言名称用各自的语言写，不翻译 -->
+    <string name="lang_zh_hans" translatable="false">简体中文</string>
+    <string name="lang_zh_hant" translatable="false">繁體中文</string>
+    <string name="lang_ja" translatable="false">日本語</string>
+    <string name="lang_en" translatable="false">English</string>
+</resources>

@@ -1,0 +1,84 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.plugin.compose'
+}
+
+android {
+    namespace 'com.gxgloveyoimiya.gboardtweaks'
+    compileSdk 37
+
+    defaultConfig {
+        applicationId 'com.gxgloveyoimiya.gboardtweaks'
+        minSdk 31
+        targetSdk 37
+        versionCode 1
+        versionName '1.0'
+    }
+
+    // 只保留界面支持的四种语言，去掉依赖库自带的其他语言，免得库里的文字和界面语言不一致
+    androidResources {
+        localeFilters += ['en', 'zh-rCN', 'zh-rTW', 'ja']
+    }
+
+    def ksPath = System.getenv('SIGN_PROPS') ?: findProperty('signProps') ?: "${rootDir}/../../_toolchain/GXGLoveYoimiya.keystore.properties"
+    def ksFile = file(ksPath)
+    def ksProps = new Properties()
+    if (ksFile.exists()) ksFile.withInputStream { ksProps.load(it) }
+    else logger.warn("没有签名配置 ${ksFile}，使用 debug 密钥签名")
+    signingConfigs {
+        if (ksFile.exists()) {
+            gxg {
+                storeFile file(ksProps['storeFile'])
+                storePassword ksProps['storePassword']
+                keyAlias ksProps['keyAlias']
+                keyPassword ksProps['keyPassword']
+            }
+        }
+    }
+    def signing = ksFile.exists() ? signingConfigs.gxg : signingConfigs.debug
+    buildTypes {
+        debug { signingConfig signing }
+        release {
+            signingConfig signing
+            // 开启 R8 删掉用不到的库代码（否则 Compose + 图标库让 APK 有 50MB）；
+            // 本模块自己的类全部保留且不改名，见 proguard-rules.pro（挂钩类在 Gboard 进程里按名字加载）
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    buildFeatures { compose true }
+}
+
+dependencies {
+    compileOnly project(':xposed-stub')
+    implementation platform('androidx.compose:compose-bom:2026.09.00')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'com.google.android.material:material:1.12.0'
+    implementation 'androidx.compose.material:material-icons-extended'
+    implementation 'androidx.activity:activity-compose:1.12.4'
+    implementation 'androidx.core:core-ktx:1.19.0'
+}
+
+tasks.register('copyReleaseApk') {
+    def apk = layout.buildDirectory.file('outputs/apk/release/app-release.apk')
+    def dest = file("${rootDir}/../../GboardTweaks_v1.0.apk")
+    // 目标是桌面目录，里面有很多别的文件，不让 Gradle 追踪它的状态
+    doNotTrackState('复制到共享目录，不做增量检查')
+    doLast {
+        java.nio.file.Files.copy(
+            apk.get().asFile.toPath(),
+            dest.toPath(),
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING
+        )
+    }
+}
+
+tasks.matching { it.name == 'assembleRelease' }.configureEach {
+    finalizedBy(tasks.named('copyReleaseApk'))
+}

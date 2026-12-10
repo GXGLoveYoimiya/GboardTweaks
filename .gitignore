@@ -1,5 +1,9 @@
 # 编译产物
 build/
+**/build/
+.gradle/
+local.properties
+.idea/
 *.apk
 *.zip
 *.idsig
@@ -7,3 +11,4 @@ build/
 *.keystore
 *.jks
 *.keystore.properties
+.kotlin/

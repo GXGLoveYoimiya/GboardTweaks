@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xposed_description">ピンイン：大文字を含むときは入力どおりに確定、日時・計算結果の候補。日本語：英数字の半角入力、12キーのフリック表示。画像テーマのアクセントカラー、クリップボードの保存期間延長と貼り付けた項目の先頭表示、動作チェック</string>
+
+    <!-- Common -->
+    <string name="common_back">戻る</string>
+    <string name="common_cancel">キャンセル</string>
+    <string name="common_ok">OK</string>
+    <string name="common_not_shared_warning">⚠ キーボードがこの設定を読み込めません。LSPosed で「Gboard Tweaks」を有効にして Gboard を選択し、このアプリを完全に終了してから開き直してください。</string>
+    <string name="common_number_range_error">%1$d 〜 %2$d の数値を入力してください</string>
+    <string name="common_restart_ok">Gboard を再起動しました。キーボードを開き直すと反映されます</string>
+    <string name="common_restart_fail">再起動に失敗しました：root 権限がありません。システム設定から Gboard を強制停止してください</string>
+
+    <!-- Main screen -->
+    <string name="main_status_title">動作チェック</string>
+    <string name="main_status_subtitle">この Gboard バージョンで各機能が使えるか確認</string>
+    <string name="main_restart_gboard">Gboard を再起動</string>
+    <string name="main_section_features">機能設定</string>
+    <string name="main_pinyin_subtitle">大文字入力、日時、数式計算</string>
+    <string name="main_ja_subtitle">英数半角、12キーフリック表示</string>
+    <string name="main_clip_subtitle">保持期間、件数、貼り付けで先頭へ</string>
+    <string name="main_footer_note">LSPosed で本モジュールを有効にし、スコープで Gboard を選択してください。</string>
+
+    <!-- Sub pages -->
+    <string name="sub_simp_pinyin">簡体字ピンイン</string>
+    <string name="sub_trad_pinyin">繁体字ピンイン</string>
+    <string name="sub_japanese">日本語</string>
+    <string name="sub_clipboard">クリップボード</string>
+
+    <!-- Pinyin settings -->
+    <string name="sub_simp_pinyin_header">簡体字中国語 · ピンイン QWERTY</string>
+    <string name="sub_trad_pinyin_header">繁体字中国語 · ピンイン</string>
+    <string name="sub_py_caps_filter_title">大文字を含むときは入力どおりだけ表示</string>
+    <string name="sub_py_caps_filter_sub">大文字を含む入力では英語の予測候補を出さず、入力した文字列だけを表示します。スペースやタップでそのまま確定します</string>
+    <string name="sub_py_caps_commit_title">記号・Enter でそのまま確定</string>
+    <string name="sub_py_caps_commit_sub">大文字を含む場合、記号や Enter を押すとスペースなしで原文を確定します</string>
+    <string name="sub_py_caps_digits_title">数字を続けて入力</string>
+    <string name="sub_py_caps_digits_sub">大文字を含む場合、数字も未確定のまま続けて入力できます（例：ABC123）</string>
+    <string name="sub_py_preview_title">入力欄のスペースを削除</string>
+    <string name="sub_py_preview_sub_simp">入力中のピンインからスペースを消し、文字色を統一します</string>
+    <string name="sub_py_preview_sub_trad">入力中のピンインからスペースを消し、文字色はそのままにします</string>
+    <string name="sub_py_time_title">shijian / riqi で時刻・日付を表示</string>
+    <string name="sub_py_time_sub">候補の 5 番目に現在時刻や今日の日付を表示します。展開すると他の形式も選べます</string>
+    <string name="sub_py_dot_title">数字の後ろで「。」を「.」に変更</string>
+    <string name="sub_py_dot_sub">数字を打った直後、右下の「。」キーが「.」になり 3.14 などが打ちやすくなります。他のキーや削除で元に戻ります</string>
+    <string name="sub_py_calc_title">数式の計算結果を候補に表示</string>
+    <string name="sub_py_calc_sub">12*3.5+8= と打つと候補に計算結果が出ます。タップすると = の後ろに続きます</string>
+    <string name="sub_py_caps_note">上の 4 項目は大文字を打ったときだけ有効です。小文字のみのピンインは通常どおりです。</string>
+
+    <!-- Japanese settings -->
+    <string name="sub_ja_half_title">英数字をデフォルトで半角</string>
+    <string name="sub_ja_half_sub">日本語入力で英数字を既定で半角にします。全角は候補から選べます。変更後は Gboard の再起動が必要です</string>
+    <string name="sub_ja_flick_kana_title">12キー：かなキーにフリック表示</string>
+    <string name="sub_ja_flick_kana_sub">かなキーの周囲に各方向の文字を小さく表示します。長押しせずに確認できます</string>
+    <string name="sub_ja_flick_alpha_title">12キー：英字・数字キーにフリック表示</string>
+    <string name="sub_ja_flick_alpha_sub">英字・数字モードで中央にタップ文字、周囲にフリック文字を表示します</string>
+
+    <!-- Clipboard settings -->
+    <string name="clip_enhance_title">保持期間と保存件数を延長</string>
+    <string name="clip_enhance_sub">Gboard 標準は 1 時間・最新 5 件・ピン留め 100 件まで。有効にすると下の設定どおりになり、ピン留めは最大 500 件になります</string>
+    <string name="clip_paste_top_title">貼り付けた項目を先頭に</string>
+    <string name="clip_paste_top_sub">クリップボードから貼り付けた項目が、次回開いたときに一番上へ移動します</string>
+    <string name="clip_hours_title">保持期間</string>
+    <string name="clip_hours_1">1 時間（Gboard 標準）</string>
+    <string name="clip_hours_24">1 日</string>
+    <string name="clip_hours_72">3 日</string>
+    <string name="clip_hours_168">7 日</string>
+    <string name="clip_hours_720">30 日</string>
+    <string name="clip_hours_forever">無期限</string>
+    <plurals name="clip_hours_custom">
+        <item quantity="other">%1$d 時間</item>
+    </plurals>
+    <string name="clip_max_title">最大保存件数</string>
+    <string name="clip_max_5">5 件（Gboard 標準）</string>
+    <plurals name="clip_max_count">
+        <item quantity="other">%1$d 件</item>
+    </plurals>
+    <string name="clip_max_custom">カスタム…</string>
+    <string name="clip_max_custom_current">カスタム（現在 %1$d 件）</string>
+    <string name="clip_max_dialog_title">件数を指定</string>
+    <string name="clip_max_dialog_label">件数（1〜9999）</string>
+    <string name="clip_note">ピン留めした項目は期限切れになりません。</string>
+
+    <!-- Theme accent -->
+    <string name="accent_title">テーマのアクセントカラー</string>
+    <string name="accent_desc">カスタム画像テーマのみ有効です。Enter キーや選択中のキー、インジケーターなどの色が変わります。</string>
+    <string name="accent_section_source">色の取得元</string>
+    <string name="accent_mode_off">Gboard 標準</string>
+    <string name="accent_mode_wallpaper">システムカラーに合わせる</string>
+    <string name="accent_mode_image">テーマ画像から抽出</string>
+    <string name="accent_mode_custom">カスタムカラー</string>
+    <string name="accent_section_tone">トーン</string>
+    <string name="accent_tone_light">明るい</string>
+    <string name="accent_tone_mid">標準</string>
+    <string name="accent_tone_dark">濃い</string>
+    <string name="accent_wallpaper_unsupported">このシステムはダイナミックカラーに対応していません</string>
+    <string name="accent_image_loading">テーマ画像を読み込み中…</string>
+    <string name="accent_image_err_no_root">現在のテーマを読み込めません（root 権限がない可能性があります）</string>
+    <string name="accent_image_err_not_image">現在はカスタム画像テーマではありません</string>
+    <string name="accent_image_err_no_file">テーマファイルが見つかりません</string>
+    <string name="accent_image_err_no_bg">このテーマには背景画像がありません</string>
+    <string name="accent_image_err_read">読み込み失敗：%1$s</string>
+    <string name="accent_image_fallback_note">取得できない場合、キーボードはシステムカラーを使用します</string>
+    <string name="accent_section_pick">色を選択</string>
+    <string name="accent_hex_label">16進数</string>
+    <string name="accent_rgb_r">R</string>
+    <string name="accent_rgb_g">G</string>
+    <string name="accent_rgb_b">B</string>
+    <string name="accent_section_entry">設定項目</string>
+    <string name="accent_entry_title">Gboard 設定に項目を追加</string>
+    <string name="accent_entry_sub">Gboard 設定の「テーマ」の下に追加します。Gboard の再起動後に表示されます</string>
+    <string name="accent_apply">適用</string>
+    <string name="accent_summary_wallpaper">システム · %1$s</string>
+    <string name="accent_summary_image">テーマ画像 · %1$s</string>
+    <string name="accent_summary_custom">カスタム #%1$s</string>
+
+    <!-- Status / Self-check -->
+    <string name="status_title">動作チェック</string>
+    <string name="status_loading">読み込み中…</string>
+    <string name="status_restarting">Gboard を再起動中…</string>
+    <string name="status_recheck_btn">Gboard を再起動して再チェック</string>
+    <string name="status_empty">チェック結果を読み込めませんでした。\nroot 権限がないか、LSPosed でモジュールが無効、または有効化後に Gboard を再起動していない可能性があります。下のボタンから再起動して確認してください。</string>
+    <string name="status_gboard_version">Gboard バージョン：%1$s</string>
+    <string name="status_time_format">M月d日 HH:mm</string>
+    <string name="status_time_unknown">不明</string>
+    <string name="status_checked_at">チェック日時：%1$s（前回の Gboard 起動時）</string>
+    <string name="status_result_ok_only">結果：%1$d 件正常</string>
+    <string name="status_result_with_bad">結果：%1$d 件正常、%2$d 件利用不可</string>
+    <string name="status_outdated">モジュール更新前の結果です。Gboard を再起動してから確認してください。</string>
+    <string name="status_footer_note">✓ は動作可能、✗ はこの Gboard バージョンに未対応（モジュール更新待ち）を示します。オフにしている機能もチェックされます。</string>
+
+    <!-- Status item names -->
+    <string name="status_name_clip">クリップボード</string>
+    <string name="status_name_clip_paste_top">クリップボード：貼り付けた項目を先頭に</string>
+    <string name="status_name_clip_retention">クリップボード：保持期間</string>
+    <string name="status_name_clip_count">クリップボード：保存件数</string>
+    <string name="status_name_clip_cleanup">クリップボード：期限切れ削除</string>
+    <string name="status_name_accent_color">テーマ：アクセントカラー</string>
+    <string name="status_name_accent_entry">テーマ：Gboard 設定の項目</string>
+    <string name="status_name_ja_flick">日本語：12キーフリック表示</string>
+    <string name="status_name_ja_halfwidth">日本語：英数字をデフォルトで半角</string>
+    <string name="status_name_py_time">ピンイン：shijian / riqi で時刻・日付</string>
+    <string name="status_name_py_dot">ピンイン：数字の後ろで「。」を「.」に変更</string>
+    <string name="status_name_py_calc">ピンイン：数式の計算結果</string>
+    <string name="status_name_py_caps_filter">ピンイン：大文字を含むときは入力どおりだけ表示</string>
+    <string name="status_name_py_preview_nospace">ピンイン：入力欄のスペースを削除</string>
+    <string name="status_name_py_caps_commit">ピンイン：記号・Enter でそのまま確定</string>
+    <string name="status_name_py_caps_digits">ピンイン：数字を続けて入力</string>
+    <string name="status_name_py_trad">繁体字ピンイン</string>
+
+    <!-- Status item details -->
+    <string name="status_detail_class_not_found">クラスが見つかりません</string>
+    <string name="status_detail_class_not_found_incompat">クラスが見つかりません（Gboard 非対応バージョン）</string>
+    <string name="status_detail_method_not_found_incompat">メソッドが見つかりません（Gboard 非対応バージョン）</string>
+    <string name="status_detail_paste_method_not_found">貼り付けメソッドが見つかりません</string>
+    <string name="status_detail_old_list_path_not_found">旧一覧パスが見つかりません（一部で 5 件表示のままになる場合があります）</string>
+    <string name="status_detail_cleanup_method_not_found">削除メソッドが見つかりません（ピン留めが 100 件上限のままになる場合があります）</string>
+    <string name="status_detail_key_view_class_not_found">キービュークラスが見つかりません</string>
+    <string name="status_detail_field_not_found">フィールドが見つかりません：%1$s</string>
+    <string name="status_detail_init_failed">初期化失敗：%1$s</string>
+    <string name="status_detail_init_failed_short">初期化失敗</string>
+    <string name="status_detail_pinyin_proc_not_found">ピンインプロセッサクラスが見つかりません</string>
+    <string name="status_detail_internal_method_not_found">内部メソッドが見つかりません</string>
+    <string name="status_detail_cand_class_mismatch">候補クラスの構造が一致しません</string>
+    <string name="status_detail_batch_method_not_found">候補バッチメソッドが見つかりません</string>
+    <string name="status_detail_ratio">%1$s/%2$s</string>
+    <string name="status_detail_digit_hooks">%1$s 箇所</string>
+    <string name="status_detail_trad_digit_not_hooked">数字フックに失敗</string>
+    <string name="status_detail_trad_proc_not_found">繁体字ピンインプロセッサが見つかりません</string>
+    <string name="status_detail_bytestring_factory_not_found">ByteString ファクトリメソッドが見つかりません</string>
+    <string name="status_detail_config_builder_not_found">設定ビルダーメソッドが見つかりません</string>
+    <string name="status_detail_key_class_mismatch">キークラスの構造が一致しません</string>
+    <string name="status_detail_key_entry_not_found">キー入力メソッドが見つかりません（%1$s/%2$s）</string>
+    <string name="status_detail_cursor_method_not_found">カーソル移動メソッドが見つかりません</string>
+    <string name="status_detail_style_class_not_found">スタイルクラスが見つかりません</string>
+    <string name="status_detail_style_method_not_found">スタイルメソッドが見つかりません</string>
+    <string name="status_detail_pref_class_not_found">Preference クラスが見つかりません</string>
+    <string name="status_detail_pref_add_method_not_found">設定一覧メソッドが見つかりません</string>
+    <string name="main_section_other">その他</string>
+    <string name="main_language_title">言語</string>
+    <string name="lang_system">システムに従う</string>
+</resources>

@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="xposed_description">拼音打大寫時只出原文；時間日期、算式候選字；日文半形英數、12 鍵滑動提示；圖片主題強調色；剪貼簿保留更久、貼上後置頂；功能自檢</string>
+
+    <!-- Common -->
+    <string name="common_back">返回</string>
+    <string name="common_cancel">取消</string>
+    <string name="common_ok">確定</string>
+    <string name="common_not_shared_warning">⚠ 鍵盤目前讀不到這裡的設定。請到 LSPosed 啟用「Gboard Tweaks」並勾選 Gboard，再將這個應用程式完全關閉後重開。</string>
+    <string name="common_number_range_error">請輸入 %1$d 到 %2$d 之間的數字</string>
+    <string name="common_restart_ok">Gboard 已重新啟動，重新開啟鍵盤即生效</string>
+    <string name="common_restart_fail">重新啟動失敗：沒有 root 權限。可到系統設定裡強制停止 Gboard</string>
+
+    <!-- Main screen -->
+    <string name="main_status_title">功能自檢</string>
+    <string name="main_status_subtitle">查看每個功能在這個 Gboard 版本上能不能用</string>
+    <string name="main_restart_gboard">重新啟動 Gboard</string>
+    <string name="main_section_features">功能設定</string>
+    <string name="main_pinyin_subtitle">大寫處理、時間日期、算式</string>
+    <string name="main_ja_subtitle">半形英數、12 鍵滑動提示</string>
+    <string name="main_clip_subtitle">保留時間、儲存筆數、貼上後置頂</string>
+    <string name="main_footer_note">需在 LSPosed 啟用本模組，並在作用域勾選 Gboard。</string>
+
+    <!-- Sub pages -->
+    <string name="sub_simp_pinyin">簡體拼音</string>
+    <string name="sub_trad_pinyin">繁體拼音</string>
+    <string name="sub_japanese">日語</string>
+    <string name="sub_clipboard">剪貼簿</string>
+
+    <!-- Pinyin settings -->
+    <string name="sub_simp_pinyin_header">簡體中文 · 拼音 26 鍵</string>
+    <string name="sub_trad_pinyin_header">繁體中文 · 拼音</string>
+    <string name="sub_py_caps_filter_title">大寫時只出原文</string>
+    <string name="sub_py_caps_filter_sub">輸入內容含大寫字母時，候選字列只顯示你打的原文，不出英文聯想。按空白鍵或點候選字都直接送出原文</string>
+    <string name="sub_py_caps_commit_title">按符號、Enter 直接送出原文</string>
+    <string name="sub_py_caps_commit_sub">有大寫字母時，按符號或 Enter 會先把原文送出，不帶空格</string>
+    <string name="sub_py_caps_digits_title">數字接著打</string>
+    <string name="sub_py_caps_digits_sub">有大寫字母時，數字也留在輸入框裡一起打（例如 ABC123），不會直接送出</string>
+    <string name="sub_py_preview_title">輸入框內去掉空格</string>
+    <string name="sub_py_preview_sub_simp">打字時輸入框裡的拼音不帶空格，顏色統一</string>
+    <string name="sub_py_preview_sub_trad">打字時輸入框裡的拼音不帶空格，顏色不變</string>
+    <string name="sub_py_time_title">打 shijian / riqi 出現時間和日期</string>
+    <string name="sub_py_time_sub">候選字列第 5 個就是現在的時間或今天的日期，展開後還有其他格式</string>
+    <string name="sub_py_dot_title">數字後「。」鍵變「.」</string>
+    <string name="sub_py_dot_sub">剛打完數字時，右下角的「。」會變成「.」，打 3.14 這種小數更順手。按別的鍵或刪除後變回「。」</string>
+    <string name="sub_py_calc_title">算式直接出結果</string>
+    <string name="sub_py_calc_sub">打 12*3.5+8= 後候選字列會出現結果，點一下就接在 = 後面</string>
+    <string name="sub_py_caps_note">前四項只在打了大寫字母時有效，全小寫的拼音照常。</string>
+
+    <!-- Japanese settings -->
+    <string name="sub_ja_half_title">字母、數字預設半形</string>
+    <string name="sub_ja_half_sub">日文輸入時，字母和數字預設打出半形，想要全形可在候選字裡選。改完需重新啟動 Gboard</string>
+    <string name="sub_ja_flick_kana_title">12 鍵：假名鍵顯示滑動字</string>
+    <string name="sub_ja_flick_kana_sub">假名鍵四周用小字標出往各方向滑會打出什麼，不用長按查看</string>
+    <string name="sub_ja_flick_alpha_title">12 鍵：英文、數字鍵顯示滑動字</string>
+    <string name="sub_ja_flick_alpha_sub">英文和數字模式下，鍵中間只留點按打出的字，滑動打出的字標在四周</string>
+
+    <!-- Clipboard settings -->
+    <string name="clip_enhance_title">保留更久、儲存更多</string>
+    <string name="clip_enhance_sub">Gboard 原先只留 1 小時、只顯示最近 5 筆，釘選最多 100 筆。開啟後照下方設定，釘選最多 500 筆</string>
+    <string name="clip_paste_top_title">貼上後置頂</string>
+    <string name="clip_paste_top_sub">在剪貼簿點哪筆貼上，下次開啟時它就排到最上面</string>
+    <string name="clip_hours_title">保留時間</string>
+    <string name="clip_hours_1">1 小時（Gboard 預設）</string>
+    <string name="clip_hours_24">1 天</string>
+    <string name="clip_hours_72">3 天</string>
+    <string name="clip_hours_168">7 天</string>
+    <string name="clip_hours_720">30 天</string>
+    <string name="clip_hours_forever">永久</string>
+    <plurals name="clip_hours_custom">
+        <item quantity="other">%1$d 小時</item>
+    </plurals>
+    <string name="clip_max_title">最多儲存筆數</string>
+    <string name="clip_max_5">5 筆（Gboard 預設）</string>
+    <plurals name="clip_max_count">
+        <item quantity="other">%1$d 筆</item>
+    </plurals>
+    <string name="clip_max_custom">自訂…</string>
+    <string name="clip_max_custom_current">自訂（目前 %1$d 筆）</string>
+    <string name="clip_max_dialog_title">自訂筆數</string>
+    <string name="clip_max_dialog_label">筆數（1–9999）</string>
+    <string name="clip_note">釘選的項目不會過期。</string>
+
+    <!-- Theme accent -->
+    <string name="accent_title">主題強調色</string>
+    <string name="accent_desc">只對自訂圖片主題有效，會改變 Enter 鍵、選取的按鍵、指示條等處的顏色。</string>
+    <string name="accent_section_source">顏色來源</string>
+    <string name="accent_mode_off">Gboard 預設</string>
+    <string name="accent_mode_wallpaper">跟隨系統取色</string>
+    <string name="accent_mode_image">從主題圖片取色</string>
+    <string name="accent_mode_custom">自訂顏色</string>
+    <string name="accent_section_tone">色調</string>
+    <string name="accent_tone_light">淺色</string>
+    <string name="accent_tone_mid">中間色</string>
+    <string name="accent_tone_dark">深色</string>
+    <string name="accent_wallpaper_unsupported">系統不支援動態取色</string>
+    <string name="accent_image_loading">正在讀取主題圖片…</string>
+    <string name="accent_image_err_no_root">讀不到目前主題，可能沒有 root 權限</string>
+    <string name="accent_image_err_not_image">目前不是自訂圖片主題</string>
+    <string name="accent_image_err_no_file">找不到主題檔案</string>
+    <string name="accent_image_err_no_bg">這個主題沒有背景圖</string>
+    <string name="accent_image_err_read">讀取失敗：%1$s</string>
+    <string name="accent_image_fallback_note">取不到的話，鍵盤會改用系統取色</string>
+    <string name="accent_section_pick">選擇顏色</string>
+    <string name="accent_hex_label">十六進位</string>
+    <string name="accent_rgb_r">紅</string>
+    <string name="accent_rgb_g">綠</string>
+    <string name="accent_rgb_b">藍</string>
+    <string name="accent_section_entry">入口</string>
+    <string name="accent_entry_title">在 Gboard 設定中顯示入口</string>
+    <string name="accent_entry_sub">加在 Gboard 設定首頁「主題」下方，重新啟動 Gboard 後出現</string>
+    <string name="accent_apply">套用</string>
+    <string name="accent_summary_wallpaper">跟隨系統 · %1$s</string>
+    <string name="accent_summary_image">主題圖片 · %1$s</string>
+    <string name="accent_summary_custom">自訂 #%1$s</string>
+
+    <!-- Status / Self-check -->
+    <string name="status_title">功能自檢</string>
+    <string name="status_loading">正在讀取…</string>
+    <string name="status_restarting">正在重新啟動 Gboard…</string>
+    <string name="status_recheck_btn">重新啟動 Gboard 再檢測一次</string>
+    <string name="status_empty">沒讀到檢測結果。\n可能是沒有 root 權限、模組沒在 LSPosed 裡啟用，或啟用後還沒重新啟動過 Gboard。點下方按鈕重新啟動 Gboard 再試試。</string>
+    <string name="status_gboard_version">Gboard 版本：%1$s</string>
+    <string name="status_time_format">M月d日 HH:mm</string>
+    <string name="status_time_unknown">未知</string>
+    <string name="status_checked_at">檢測於 %1$s（Gboard 上次啟動時）</string>
+    <string name="status_result_ok_only">結果：%1$d 項正常</string>
+    <string name="status_result_with_bad">結果：%1$d 項正常，%2$d 項失效</string>
+    <string name="status_outdated">這是模組更新前的結果，重新啟動 Gboard 後再看才準。</string>
+    <string name="status_footer_note">✓ 表示這個功能能用；✗ 表示在這個 Gboard 版本上用不了，要等模組適配。設定裡關掉的功能也照樣檢測。</string>
+
+    <!-- Status item names -->
+    <string name="status_name_clip">剪貼簿</string>
+    <string name="status_name_clip_paste_top">剪貼簿：貼上後置頂</string>
+    <string name="status_name_clip_retention">剪貼簿：保留時間</string>
+    <string name="status_name_clip_count">剪貼簿：清單筆數</string>
+    <string name="status_name_clip_cleanup">剪貼簿：過期清理</string>
+    <string name="status_name_accent_color">主題：強調色</string>
+    <string name="status_name_accent_entry">主題：Gboard 設定入口</string>
+    <string name="status_name_ja_flick">日語：12 鍵滑動提示</string>
+    <string name="status_name_ja_halfwidth">日語：字母、數字預設半形</string>
+    <string name="status_name_py_time">拼音：打 shijian / riqi 出現時間和日期</string>
+    <string name="status_name_py_dot">拼音：數字後「。」鍵變「.」</string>
+    <string name="status_name_py_calc">拼音：算式直接出結果</string>
+    <string name="status_name_py_caps_filter">拼音：大寫時只出原文</string>
+    <string name="status_name_py_preview_nospace">拼音：輸入框內去掉空格</string>
+    <string name="status_name_py_caps_commit">拼音：符號、Enter 直接送出原文</string>
+    <string name="status_name_py_caps_digits">拼音：數字接著打</string>
+    <string name="status_name_py_trad">繁體拼音</string>
+
+    <!-- Status item details -->
+    <string name="status_detail_class_not_found">找不到類別</string>
+    <string name="status_detail_class_not_found_incompat">找不到類別，Gboard 版本不相容</string>
+    <string name="status_detail_method_not_found_incompat">找不到方法，Gboard 版本不相容</string>
+    <string name="status_detail_paste_method_not_found">找不到貼上方法</string>
+    <string name="status_detail_old_list_path_not_found">找不到舊清單路徑，部分情況下仍只顯示 5 筆</string>
+    <string name="status_detail_cleanup_method_not_found">找不到清理方法，釘選項目可能仍限 100 筆</string>
+    <string name="status_detail_key_view_class_not_found">找不到按鍵檢視類別</string>
+    <string name="status_detail_field_not_found">找不到欄位：%1$s</string>
+    <string name="status_detail_init_failed">初始化失敗：%1$s</string>
+    <string name="status_detail_init_failed_short">初始化失敗</string>
+    <string name="status_detail_pinyin_proc_not_found">找不到拼音處理器類別</string>
+    <string name="status_detail_internal_method_not_found">找不到內部方法</string>
+    <string name="status_detail_cand_class_mismatch">候選字類別結構不符</string>
+    <string name="status_detail_batch_method_not_found">找不到候選字批次方法</string>
+    <string name="status_detail_ratio">%1$s/%2$s</string>
+    <string name="status_detail_digit_hooks">%1$s 處</string>
+    <string name="status_detail_trad_digit_not_hooked">數字攔截未掛上</string>
+    <string name="status_detail_trad_proc_not_found">找不到繁體拼音處理器</string>
+    <string name="status_detail_bytestring_factory_not_found">找不到 ByteString 工廠方法</string>
+    <string name="status_detail_config_builder_not_found">找不到設定組裝方法</string>
+    <string name="status_detail_key_class_mismatch">按鍵類別結構不符</string>
+    <string name="status_detail_key_entry_not_found">找不到按鍵入口（%1$s/%2$s）</string>
+    <string name="status_detail_cursor_method_not_found">找不到游標變化方法</string>
+    <string name="status_detail_style_class_not_found">找不到樣式類別</string>
+    <string name="status_detail_style_method_not_found">找不到樣式方法</string>
+    <string name="status_detail_pref_class_not_found">找不到 Preference 類別</string>
+    <string name="status_detail_pref_add_method_not_found">找不到設定清單方法</string>
+    <string name="main_section_other">其他</string>
+    <string name="main_language_title">語言</string>
+    <string name="lang_system">跟隨系統</string>
+</resources>
