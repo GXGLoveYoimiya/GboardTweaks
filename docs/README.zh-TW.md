@@ -8,21 +8,6 @@
 
 每個功能都有獨立的開關，預設全部關閉，在模組裡依需求開啟。
 
-## 截圖
-
-畫面為簡體中文介面。
-
-<p>
-<img src="screenshots/main.jpg" width="250" alt="main">
-<img src="screenshots/simplified.jpg" width="250" alt="simplified">
-<img src="screenshots/traditional.jpg" width="250" alt="traditional">
-</p>
-<p>
-<img src="screenshots/japanese.jpg" width="250" alt="japanese">
-<img src="screenshots/clipboard.jpg" width="250" alt="clipboard">
-<img src="screenshots/accent.jpg" width="250" alt="accent">
-</p>
-
 ## 功能
 
 ### 拼音（簡體、繁體皆支援）

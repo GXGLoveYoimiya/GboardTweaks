@@ -8,21 +8,6 @@ An LSPosed module that adds small improvements to Gboard (Google Keyboard) for P
 
 Every feature has its own toggle and is off by default; enable what you need in the module.
 
-## Screenshots
-
-The UI is shown in Simplified Chinese.
-
-<p>
-<img src="screenshots/main.jpg" width="250" alt="main">
-<img src="screenshots/simplified.jpg" width="250" alt="simplified">
-<img src="screenshots/traditional.jpg" width="250" alt="traditional">
-</p>
-<p>
-<img src="screenshots/japanese.jpg" width="250" alt="japanese">
-<img src="screenshots/clipboard.jpg" width="250" alt="clipboard">
-<img src="screenshots/accent.jpg" width="250" alt="accent">
-</p>
-
 ## Features
 
 ### Pinyin (Simplified & Traditional)
