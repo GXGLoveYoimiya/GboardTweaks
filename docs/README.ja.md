@@ -8,6 +8,21 @@ Gboard（Google キーボード）にピンイン入力、日本語入力、ク�
 
 各機能には個別のスイッチがあり、初期状態ではすべてオフになっています。モジュール内で必要に応じて有効にしてください。
 
+## スクリーンショット
+
+画面は簡体字中国語表示です。
+
+<p>
+<img src="screenshots/main.jpg" width="250" alt="main">
+<img src="screenshots/simplified.jpg" width="250" alt="simplified">
+<img src="screenshots/traditional.jpg" width="250" alt="traditional">
+</p>
+<p>
+<img src="screenshots/japanese.jpg" width="250" alt="japanese">
+<img src="screenshots/clipboard.jpg" width="250" alt="clipboard">
+<img src="screenshots/accent.jpg" width="250" alt="accent">
+</p>
+
 ## 機能
 
 ### ピンイン（簡体字・繁体字に対応）

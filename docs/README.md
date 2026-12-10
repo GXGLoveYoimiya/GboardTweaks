@@ -8,6 +8,19 @@
 
 每个功能都有单独的开关，默认全部关闭，在模块里按需打开。
 
+## 截图
+
+<p>
+<img src="screenshots/main.jpg" width="250" alt="main">
+<img src="screenshots/simplified.jpg" width="250" alt="simplified">
+<img src="screenshots/traditional.jpg" width="250" alt="traditional">
+</p>
+<p>
+<img src="screenshots/japanese.jpg" width="250" alt="japanese">
+<img src="screenshots/clipboard.jpg" width="250" alt="clipboard">
+<img src="screenshots/accent.jpg" width="250" alt="accent">
+</p>
+
 ## 功能
 
 ### 拼音（简体、繁体都支持）
