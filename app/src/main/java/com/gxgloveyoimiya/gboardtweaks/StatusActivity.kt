@@ -5,41 +5,13 @@ import android.os.Bundle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.RestartAlt
-import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -53,19 +25,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.basic.BasicComponent
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.SmallTitle
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-private data class StatusItem(
-    val name: String,
-    val good: Boolean,
-    val detail: String,
-)
+private data class StatusItem(val name: String, val good: Boolean, val detail: String)
 
 private data class StatusReport(
     val version: String,
@@ -76,6 +50,7 @@ private data class StatusReport(
     val items: List<StatusItem>,
 )
 
+/** 功能自检：读 Gboard 启动时写下的挂钩结果。 */
 class StatusActivity : LocalizedActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
@@ -86,18 +61,13 @@ class StatusActivity : LocalizedActivity() {
             0L
         }
         setContent {
-            GboardTweaksTheme {
-                StatusScreen(
-                    installedTime = installedTime,
-                    onBack = { finish() },
-                )
-            }
+            GboardTweaksTheme { StatusScreen(installedTime, onBack = { finish() }) }
         }
     }
 }
 
 private fun parseStatus(raw: String, installedTime: Long): StatusReport? {
-    if (raw.trim().isEmpty()) return null
+    if (raw.isBlank()) return null
     var ver = "?"
     var time = 0L
     var ok = 0
@@ -106,27 +76,15 @@ private fun parseStatus(raw: String, installedTime: Long): StatusReport? {
     for (line in raw.split('\n')) {
         val f = line.split('\t')
         if (f.size < 2) continue
-        if (f[0] == "#gboard") {
-            ver = f[1]
-            continue
-        }
-        if (f[0] == "#time") {
-            time = f[1].trim().toLongOrNull() ?: 0L
-            continue
+        when (f[0]) {
+            "#gboard" -> { ver = f[1]; continue }
+            "#time" -> { time = f[1].trim().toLongOrNull() ?: 0L; continue }
         }
         val good = f[1] == "1"
         if (good) ok++ else bad++
-        val detail = if (f.size > 2) f[2] else ""
-        items.add(StatusItem(f[0], good, detail))
+        items.add(StatusItem(f[0], good, if (f.size > 2) f[2] else ""))
     }
-    return StatusReport(
-        version = ver,
-        timeMs = time,
-        okCount = ok,
-        badCount = bad,
-        outdated = time > 0 && installedTime > time,
-        items = items,
-    )
+    return StatusReport(ver, time, ok, bad, time > 0 && installedTime > time, items)
 }
 
 @StringRes
@@ -183,32 +141,24 @@ private fun statusDetailRes(id: String): Int? = when (id) {
     else -> null
 }
 
-private fun formatStatusName(context: Context, raw: String): String {
-    val res = statusNameRes(raw) ?: return raw
-    return context.getString(res)
-}
+private fun formatStatusName(context: Context, raw: String): String =
+    statusNameRes(raw)?.let { context.getString(it) } ?: raw
 
 private fun formatStatusDetail(context: Context, raw: String): String {
     if (raw.isEmpty()) return ""
     val parts = raw.split('|')
     val res = statusDetailRes(parts[0]) ?: return raw
     return try {
-        if (parts.size == 1) {
-            context.getString(res)
-        } else {
-            context.getString(res, *parts.drop(1).toTypedArray())
-        }
+        if (parts.size == 1) context.getString(res) else context.getString(res, *parts.drop(1).toTypedArray())
     } catch (_: Throwable) {
         raw
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+private val Good = Color(0xFF36D167)
+
 @Composable
-private fun StatusScreen(
-    installedTime: Long,
-    onBack: () -> Unit,
-) {
+private fun StatusScreen(installedTime: Long, onBack: () -> Unit) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var loadingRes by remember { mutableStateOf<Int?>(R.string.status_loading) }
@@ -220,191 +170,95 @@ private fun StatusScreen(
         loadingRes = null
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.status_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
-                },
-            )
-        },
+    val timePattern = stringResource(R.string.status_time_format)
+    val timeUnknown = stringResource(R.string.status_time_unknown)
+
+    SubScreen(
+        title = stringResource(R.string.status_title),
+        onBack = onBack,
         bottomBar = {
-            Surface(tonalElevation = 3.dp) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                ) {
-                    Button(
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = loadingRes == null,
-                        onClick = {
-                            loadingRes = R.string.status_restarting
-                            report = null
-                            scope.launch {
-                                val raw = withContext(Dispatchers.IO) {
-                                    RootShell.restartGboard()
-                                    delay(4000)
-                                    RootShell.readGboardStatus()
-                                }
-                                report = parseStatus(raw, installedTime)
-                                loadingRes = null
-                            }
-                        },
-                    ) {
-                        Icon(
-                            imageVector = Icons.Rounded.RestartAlt,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.status_recheck_btn))
+            BottomAction(
+                text = stringResource(R.string.status_recheck_btn),
+                enabled = true,
+                busy = loadingRes != null,
+            ) {
+                loadingRes = R.string.status_restarting
+                report = null
+                scope.launch {
+                    val raw = withContext(Dispatchers.IO) {
+                        RootShell.restartGboard()
+                        delay(4000)
+                        RootShell.readGboardStatus()
                     }
+                    report = parseStatus(raw, installedTime)
+                    loadingRes = null
                 }
             }
         },
-    ) { innerPadding ->
-        val timePattern = stringResource(R.string.status_time_format)
-        val timeUnknown = stringResource(R.string.status_time_unknown)
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            val loading = loadingRes
-            if (loading != null) {
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        ),
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(20.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(14.dp),
-                        ) {
-                            CircularProgressIndicator(modifier = Modifier.size(22.dp), strokeWidth = 2.5.dp)
-                            Text(text = stringResource(loading), style = MaterialTheme.typography.bodyLarge)
-                        }
-                    }
-                }
-            } else if (report == null) {
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        ),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.status_empty),
-                            style = MaterialTheme.typography.bodyMedium,
-                            modifier = Modifier.padding(16.dp),
-                        )
-                    }
-                }
-            } else {
-                val r = report!!
-                val whenText = if (r.timeMs > 0) {
-                    SimpleDateFormat(timePattern, Locale.getDefault()).format(Date(r.timeMs))
-                } else {
-                    timeUnknown
-                }
-                item {
-                    Card(
-                        modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(20.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        ),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            Text(
-                                text = stringResource(R.string.status_gboard_version, r.version),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            )
-                            Text(
-                                text = stringResource(R.string.status_checked_at, whenText),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            )
-                            val resultSummary = if (r.badCount > 0) {
-                                stringResource(R.string.status_result_with_bad, r.okCount, r.badCount)
-                            } else {
-                                stringResource(R.string.status_result_ok_only, r.okCount)
-                            }
-                            Text(
-                                text = resultSummary,
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                            )
-                            if (r.outdated) {
-                                Spacer(Modifier.height(4.dp))
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Rounded.Warning,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(18.dp),
-                                        tint = MaterialTheme.colorScheme.error,
-                                    )
-                                    Text(
-                                        text = stringResource(R.string.status_outdated),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.error,
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                item {
-                    SettingsGroupCard {
-                        r.items.forEachIndexed { idx, item ->
-                            if (idx > 0) GroupDivider()
-                            val displayName = formatStatusName(context, item.name)
-                            val displayDetail = formatStatusDetail(context, item.detail)
-                            ListItem(
-                                colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                                leadingContent = {
-                                    Icon(
-                                        imageVector = if (item.good) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
-                                        contentDescription = null,
-                                        tint = if (item.good) Color(0xFF2E7D32) else MaterialTheme.colorScheme.error,
-                                    )
-                                },
-                                headlineContent = { Text(displayName) },
-                                supportingContent = if (displayDetail.isNotEmpty()) {
-                                    { Text(displayDetail) }
-                                } else {
-                                    null
-                                },
-                            )
-                        }
+    ) {
+        val loading = loadingRes
+        val r = report
+        when {
+            loading != null -> item {
+                Group {
+                    Row(modifier = Modifier.padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Spinner()
+                        Text(stringResource(loading))
                     }
                 }
             }
 
-            item {
-                SectionNote(stringResource(R.string.status_footer_note))
+            r == null -> item {
+                Group { Text(stringResource(R.string.status_empty), modifier = Modifier.padding(16.dp)) }
+            }
+
+            else -> {
+                val whenText = if (r.timeMs > 0) SimpleDateFormat(timePattern, Locale.getDefault()).format(Date(r.timeMs)) else timeUnknown
+                item {
+                    Group {
+                        Column(modifier = Modifier.padding(vertical = 4.dp)) {
+                            BasicComponent(
+                                title = stringResource(R.string.status_gboard_version, r.version),
+                                summary = stringResource(R.string.status_checked_at, whenText),
+                            )
+                            Text(
+                                if (r.badCount > 0) stringResource(R.string.status_result_with_bad, r.okCount, r.badCount)
+                                else stringResource(R.string.status_result_ok_only, r.okCount),
+                                color = if (r.badCount > 0) MiuixTheme.colorScheme.error else Good,
+                                fontSize = 14.sp,
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+                            )
+                            if (r.outdated) Text(
+                                stringResource(R.string.status_outdated),
+                                color = MiuixTheme.colorScheme.error,
+                                fontSize = 13.sp,
+                                modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 14.dp),
+                            )
+                        }
+                    }
+                }
+                item {
+                    SmallTitle(stringResource(R.string.status_section_items))
+                    Group {
+                        r.items.forEach { item ->
+                            val detail = formatStatusDetail(context, item.detail)
+                            BasicComponent(
+                                title = formatStatusName(context, item.name),
+                                summary = detail.ifEmpty { null },
+                                startAction = {
+                                    Icon(
+                                        if (item.good) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
+                                        contentDescription = null,
+                                        tint = if (item.good) Good else MiuixTheme.colorScheme.error,
+                                        modifier = Modifier.padding(end = 16.dp).size(24.dp),
+                                    )
+                                },
+                            )
+                        }
+                    }
+                }
             }
         }
+        item { Note(stringResource(R.string.status_footer_note)) }
     }
 }

@@ -15,7 +15,6 @@
     <string name="main_status_title">動作チェック</string>
     <string name="main_status_subtitle">この Gboard バージョンで各機能が使えるか確認</string>
     <string name="main_restart_gboard">Gboard を再起動</string>
-    <string name="main_section_features">機能設定</string>
     <string name="main_pinyin_subtitle">大文字入力、日時、数式計算</string>
     <string name="main_ja_subtitle">英数半角、12キーフリック表示</string>
     <string name="main_clip_subtitle">保持期間、件数、貼り付けで先頭へ</string>
@@ -103,9 +102,6 @@
     <string name="accent_image_fallback_note">取得できない場合、キーボードはシステムカラーを使用します</string>
     <string name="accent_section_pick">色を選択</string>
     <string name="accent_hex_label">16進数</string>
-    <string name="accent_rgb_r">R</string>
-    <string name="accent_rgb_g">G</string>
-    <string name="accent_rgb_b">B</string>
     <string name="accent_section_entry">設定項目</string>
     <string name="accent_entry_title">Gboard 設定に項目を追加</string>
     <string name="accent_entry_sub">Gboard 設定の「テーマ」の下に追加します。Gboard の再起動後に表示されます</string>
@@ -179,4 +175,46 @@
     <string name="main_section_other">その他</string>
     <string name="main_language_title">言語</string>
     <string name="lang_system">システムに従う</string>
+
+    <!-- 新界面（MIUIX） -->
+    <string name="nav_home">ホーム</string>
+    <string name="nav_features">機能</string>
+    <string name="nav_settings">設定</string>
+    <string name="status_working">動作中</string>
+    <string name="status_inactive">未有効</string>
+    <string name="status_version">バージョン %1$s</string>
+    <string name="status_inactive_summary">LSPosed で有効にして Gboard を選択してください</string>
+    <string name="stat_features">有効な機能</string>
+    <string name="info_module">モジュール</string>
+    <string name="info_gboard_missing">Gboard 未インストール</string>
+    <string name="info_tested">対応済みの Gboard バージョン</string>
+    <string name="info_gboard_mismatch">インストール中の Gboard は対応済みのバージョンと異なります。一部の機能が動かない場合があるので、「動作チェック」で確認してください。</string>
+    <string name="main_section_input">キーボード</string>
+    <string name="features_none_on">すべてオフ</string>
+    <string name="lang_summary">このアプリの表示言語</string>
+    <string name="pref_floating_nav">フローティングナビバー</string>
+    <string name="pref_floating_nav_summary">下部のナビバーを浮いたカプセル型にします</string>
+    <string name="pref_nav_blur">ぼかし</string>
+    <string name="pref_nav_blur_summary">フローティングバーの背後をぼかします（Android 13 以降）</string>
+    <string name="settings_section_general">一般</string>
+    <string name="settings_section_update">アップデート</string>
+    <string name="settings_section_about">について</string>
+    <string name="settings_check_now">アップデートを確認</string>
+    <string name="settings_version">現在のバージョン %1$s</string>
+    <string name="settings_checking">確認中…</string>
+    <string name="settings_up_to_date">%1$s は最新バージョンです</string>
+    <string name="settings_new_version">新しいバージョン %1$s</string>
+    <string name="settings_tap_to_download">現在 %1$s · タップして表示</string>
+    <string name="settings_check_failed">確認に失敗しました。ネットワークを確認して再試行してください</string>
+    <string name="settings_project">プロジェクト</string>
+    <string name="settings_issues">問題を報告</string>
+    <string name="settings_author">作者</string>
+    <string name="settings_blog">ブログ</string>
+    <string name="update_title">新しいバージョン %1$s</string>
+    <string name="update_text">現在のバージョン：%1$s</string>
+    <string name="update_later">あとで</string>
+    <string name="update_download">ダウンロード</string>
+    <string name="sub_py_section_more">その他</string>
+    <string name="status_section_items">チェック結果</string>
+    <plurals name="features_on"><item quantity="other">%1$d / %2$d 件オン</item></plurals>
 </resources>

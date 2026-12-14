@@ -38,24 +38,24 @@
 ### 其他
 
 - **功能自檢**：查看每個功能在目前 Gboard 版本上能不能用。Gboard 更新後，可以先在這裡確認。
-- **介面語言**：支援简体中文、繁體中文、日本語、English，預設跟隨系統，也可以在主頁底部手動選擇。
+- **介面語言**：支援简体中文、繁體中文、日本語、English，預設跟隨系統，也可以在「設定」頁手動選擇。
 
 ## 需求
 
 - Android 12 及以上，已 Root，裝有 LSPosed（或相容的 Xposed 框架）
-- Gboard（於 18.6.8 上測試）
+- Gboard（於 18.6.8 – 18.6.11 上測試）
 - 目前只在 Xiaomi 15 Pro 上實測過。其他機型理論上也能用，遇到問題歡迎在 [Issues](https://github.com/GXGLoveYoimiya/GboardTweaks/issues) 回報。
 
 ## 安裝
 
 1. 從 [Releases](https://github.com/GXGLoveYoimiya/GboardTweaks/releases) 下載 APK 並安裝。
 2. 在 LSPosed 中啟用模組。作用域為 Gboard（`com.google.android.inputmethod.latin`），會自動勾選。
-3. 開啟 Gboard Tweaks，打開需要的功能，再點主頁上的「重新啟動 Gboard」。
+3. 開啟 Gboard Tweaks，打開需要的功能，再點主頁右上角的重新啟動按鈕（重新啟動 Gboard）。
 
 ## 限制
 
 - 模組依賴 Gboard 的內部程式碼，Gboard 更新後部分功能可能失效。可以用「功能自檢」查看哪些功能還能用。
-- 不連網，不收集任何資料。
+- 不收集任何資料。只有在設定頁點「檢查更新」時才會連到 GitHub 查詢新版本。
 
 ## 編譯
 

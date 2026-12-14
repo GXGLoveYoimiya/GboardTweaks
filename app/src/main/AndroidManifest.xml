@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- 模糊库声明 minSdk 33；只在 Android 13+ 才用模糊（代码里判断），Android 12 照样能装 -->
+    <uses-sdk tools:overrideLibrary="top.yukonga.miuix.kmp.blur" />
+    <!-- 只用于设置页“检查更新”（用户点了才联网查 GitHub Release） -->
+    <uses-permission android:name="android.permission.INTERNET" />
     <queries>
         <package android:name="com.google.android.inputmethod.latin" />
     </queries>

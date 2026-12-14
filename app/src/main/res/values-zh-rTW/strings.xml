@@ -15,7 +15,6 @@
     <string name="main_status_title">功能自檢</string>
     <string name="main_status_subtitle">查看每個功能在這個 Gboard 版本上能不能用</string>
     <string name="main_restart_gboard">重新啟動 Gboard</string>
-    <string name="main_section_features">功能設定</string>
     <string name="main_pinyin_subtitle">大寫處理、時間日期、算式</string>
     <string name="main_ja_subtitle">半形英數、12 鍵滑動提示</string>
     <string name="main_clip_subtitle">保留時間、儲存筆數、貼上後置頂</string>
@@ -103,9 +102,6 @@
     <string name="accent_image_fallback_note">取不到的話，鍵盤會改用系統取色</string>
     <string name="accent_section_pick">選擇顏色</string>
     <string name="accent_hex_label">十六進位</string>
-    <string name="accent_rgb_r">紅</string>
-    <string name="accent_rgb_g">綠</string>
-    <string name="accent_rgb_b">藍</string>
     <string name="accent_section_entry">入口</string>
     <string name="accent_entry_title">在 Gboard 設定中顯示入口</string>
     <string name="accent_entry_sub">加在 Gboard 設定首頁「主題」下方，重新啟動 Gboard 後出現</string>
@@ -179,4 +175,46 @@
     <string name="main_section_other">其他</string>
     <string name="main_language_title">語言</string>
     <string name="lang_system">跟隨系統</string>
+
+    <!-- 新界面（MIUIX） -->
+    <string name="nav_home">首頁</string>
+    <string name="nav_features">功能</string>
+    <string name="nav_settings">設定</string>
+    <string name="status_working">運作中</string>
+    <string name="status_inactive">未啟用</string>
+    <string name="status_version">版本 %1$s</string>
+    <string name="status_inactive_summary">請在 LSPosed 裡啟用並勾選 Gboard</string>
+    <string name="stat_features">已開啟功能</string>
+    <string name="info_module">模組</string>
+    <string name="info_gboard_missing">未安裝 Gboard</string>
+    <string name="info_tested">適配的 Gboard 版本</string>
+    <string name="info_gboard_mismatch">已安裝的 Gboard 和適配的版本不同，部分功能可能失效，可以到「功能自檢」看看。</string>
+    <string name="main_section_input">鍵盤</string>
+    <string name="features_none_on">全部關閉</string>
+    <string name="lang_summary">本應用程式的介面語言</string>
+    <string name="pref_floating_nav">懸浮底欄</string>
+    <string name="pref_floating_nav_summary">底部導覽列改成懸浮的膠囊樣式</string>
+    <string name="pref_nav_blur">模糊</string>
+    <string name="pref_nav_blur_summary">懸浮底欄後面的內容模糊顯示（Android 13 以上）</string>
+    <string name="settings_section_general">一般</string>
+    <string name="settings_section_update">更新</string>
+    <string name="settings_section_about">關於</string>
+    <string name="settings_check_now">檢查更新</string>
+    <string name="settings_version">目前版本 %1$s</string>
+    <string name="settings_checking">正在檢查…</string>
+    <string name="settings_up_to_date">%1$s 已是最新版本</string>
+    <string name="settings_new_version">有新版本 %1$s</string>
+    <string name="settings_tap_to_download">目前版本 %1$s · 點擊查看</string>
+    <string name="settings_check_failed">檢查失敗，請確認網路後重試</string>
+    <string name="settings_project">專案位址</string>
+    <string name="settings_issues">回報問題</string>
+    <string name="settings_author">作者首頁</string>
+    <string name="settings_blog">部落格</string>
+    <string name="update_title">新版本 %1$s</string>
+    <string name="update_text">目前版本：%1$s</string>
+    <string name="update_later">稍後再說</string>
+    <string name="update_download">前往下載</string>
+    <string name="sub_py_section_more">其他</string>
+    <string name="status_section_items">檢查結果</string>
+    <plurals name="features_on"><item quantity="other">已開啟 %1$d / %2$d 項</item></plurals>
 </resources>

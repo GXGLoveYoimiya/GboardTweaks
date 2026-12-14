@@ -38,24 +38,24 @@ Every feature has its own toggle and is off by default; enable what you need in 
 ### Other
 
 - **Self-check**: Check whether each feature works on your current Gboard version. Useful to verify after a Gboard update.
-- **Interface language**: Supports 简体中文, 繁體中文, 日本語, and English. Follows system by default, or can be selected manually at the bottom of the main screen.
+- **Interface language**: Supports 简体中文, 繁體中文, 日本語, and English. Follows system by default, or can be selected manually on the Settings page.
 
 ## Requirements
 
 - Android 12 or higher, Root access, and LSPosed (or a compatible Xposed framework)
-- Gboard (tested on 18.6.8)
+- Gboard (tested on 18.6.8 – 18.6.11)
 - Only tested on Xiaomi 15 Pro so far. It should work on other devices in theory; feel free to report issues in [Issues](https://github.com/GXGLoveYoimiya/GboardTweaks/issues).
 
 ## Installation
 
 1. Download and install the APK from [Releases](https://github.com/GXGLoveYoimiya/GboardTweaks/releases).
 2. Enable the module in LSPosed. The scope is Gboard (`com.google.android.inputmethod.latin`), which is selected automatically.
-3. Open Gboard Tweaks, enable the features you want, and tap "Restart Gboard" on the main screen.
+3. Open Gboard Tweaks, enable the features you want, and tap the restart button (Restart Gboard) at the top right of the Home page.
 
 ## Limitations
 
 - Because the module relies on Gboard's internal code, some features may break after a Gboard update. Use "Self-check" to see which features still work.
-- No internet access; no data is collected.
+- No data is collected. The app only goes online when you tap "Check for updates" in Settings, to look up the latest version on GitHub.
 
 ## Building
 

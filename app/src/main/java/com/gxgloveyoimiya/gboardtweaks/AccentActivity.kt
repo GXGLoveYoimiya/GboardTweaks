@@ -1,8 +1,7 @@
 package com.gxgloveyoimiya.gboardtweaks
 
-import android.graphics.Color as AndroidColor
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.background
@@ -11,44 +10,21 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,14 +35,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import top.yukonga.miuix.kmp.basic.ColorPicker
+import top.yukonga.miuix.kmp.basic.Icon
+import top.yukonga.miuix.kmp.basic.SmallTitle
+import top.yukonga.miuix.kmp.basic.Text
+import top.yukonga.miuix.kmp.basic.TextField
+import top.yukonga.miuix.kmp.icon.MiuixIcons
+import top.yukonga.miuix.kmp.icon.extended.Link
+import top.yukonga.miuix.kmp.icon.extended.Theme
+import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
+import top.yukonga.miuix.kmp.theme.MiuixTheme
 
 private val ACCENT_PRESETS = listOf(
     0xFF5E97F6.toInt(), 0xFF1A73E8.toInt(), 0xFF00ACC1.toInt(), 0xFF009688.toInt(),
@@ -90,404 +79,219 @@ private val ACCENT_TONE_RES = intArrayOf(
     R.string.accent_tone_dark,
 )
 
+/** 自定义主题强调色：取色方式 → 深浅三档 / 自选颜色 → 应用（保存并重启 Gboard）。 */
 class AccentActivity : LocalizedActivity() {
-    private lateinit var repo: SettingsRepo
-
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        repo = SettingsRepo.open(this)
+        val repo = SettingsRepo.open(this)
         setContent {
-            GboardTweaksTheme {
-                AccentScreen(
-                    activity = this,
-                    repo = repo,
-                    onBack = { finish() },
-                )
-            }
+            GboardTweaksTheme { AccentScreen(repo, onBack = { finish() }) }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AccentScreen(
-    activity: ComponentActivity,
-    repo: SettingsRepo,
-    onBack: () -> Unit,
-) {
+private fun AccentScreen(repo: SettingsRepo, onBack: () -> Unit) {
+    val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val snackbarHostState = remember { SnackbarHostState() }
 
     var mode by remember { mutableStateOf(repo.getString(Prefs.ACCENT_MODE, Prefs.MODE_OFF)) }
     var tone by remember { mutableIntStateOf(repo.getInt(Prefs.ACCENT_TONE, 0).coerceIn(0, 2)) }
-    var color by remember {
-        mutableIntStateOf(repo.getInt(Prefs.ACCENT_COLOR, Prefs.DEFAULT_COLOR) or 0xFF000000.toInt())
-    }
-    var hexText by remember { mutableStateOf(String.format("%06X", color and 0xFFFFFF)) }
+    var color by remember { mutableIntStateOf(repo.getInt(Prefs.ACCENT_COLOR, Prefs.DEFAULT_COLOR) or 0xFF000000.toInt()) }
+    var hex by remember { mutableStateOf("%06X".format(color and 0xFFFFFF)) }
+    // 预设色或色码改了颜色时换个 key 重建取色器，让它显示新颜色
+    var pickerKey by remember { mutableIntStateOf(0) }
 
     var imageLoading by remember { mutableStateOf(false) }
     var imageAttempted by remember { mutableStateOf(false) }
     var imageBase by remember { mutableStateOf<Int?>(null) }
-    var imageMsg by remember { mutableStateOf(activity.getString(R.string.accent_image_loading)) }
+    var imageMsg by remember { mutableStateOf("") }
     var saving by remember { mutableStateOf(false) }
-    var accentEntry by remember { mutableStateOf(repo.getBool(Prefs.ACCENT_ENTRY)) }
 
     LaunchedEffect(mode) {
         if (mode == Prefs.MODE_IMAGE && !imageAttempted && !imageLoading) {
             imageLoading = true
-            val (base, msg) = withContext(Dispatchers.IO) {
-                RootShell.loadImageBaseColor(activity)
-            }
+            val (base, msg) = withContext(Dispatchers.IO) { RootShell.loadImageBaseColor(context) }
             imageBase = base
             imageMsg = msg
-            if (base != null) {
-                repo.cacheImageBaseColor(base)
-            }
+            if (base != null) repo.cacheImageBaseColor(base)
             imageLoading = false
             imageAttempted = true
         }
     }
 
     val tones: IntArray? = when (mode) {
-        Prefs.MODE_WALLPAPER -> remember { ThemeAccent.systemTones(activity) }
+        Prefs.MODE_WALLPAPER -> remember { ThemeAccent.systemTones(context) }
         Prefs.MODE_IMAGE -> imageBase?.let { ThemeAccent.tonesFromBase(it) }
         else -> null
     }
 
-    val toneStatusMsg: String? = when (mode) {
-        Prefs.MODE_WALLPAPER -> if (tones == null) stringResource(R.string.accent_wallpaper_unsupported) else null
-        Prefs.MODE_IMAGE -> if (imageLoading) stringResource(R.string.accent_image_loading) else if (imageBase == null) imageMsg else null
-        else -> null
+    fun setColor(c: Int, fromHex: Boolean = false) {
+        color = c or 0xFF000000.toInt()
+        if (!fromHex) hex = "%06X".format(color and 0xFFFFFF)
     }
 
-    fun updateColor(newColor: Int, updateHex: Boolean) {
-        val opaque = newColor or 0xFF000000.toInt()
-        color = opaque
-        if (updateHex) {
-            hexText = String.format("%06X", opaque and 0xFFFFFF)
-        }
-    }
+    val okMsg = stringResource(RootShell.MSG_RESTART_OK)
+    val failMsg = stringResource(RootShell.MSG_RESTART_FAIL)
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(stringResource(R.string.accent_title)) },
-                navigationIcon = {
-                    IconButton(onClick = onBack) {
-                        Icon(Icons.AutoMirrored.Rounded.ArrowBack, contentDescription = stringResource(R.string.common_back))
-                    }
-                },
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+    SubScreen(
+        title = stringResource(R.string.accent_title),
+        onBack = onBack,
         bottomBar = {
-            Surface(tonalElevation = 3.dp) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .navigationBarsPadding()
-                        .padding(horizontal = 16.dp, vertical = 12.dp),
-                ) {
-                    Button(
-                        modifier = Modifier.fillMaxWidth(),
-                        enabled = !saving,
-                        onClick = {
-                            saving = true
-                            scope.launch {
-                                val ok = withContext(Dispatchers.IO) {
-                                    repo.saveAccent(mode, color, tone)
-                                    RootShell.restartGboard()
-                                }
-                                saving = false
-                                snackbarHostState.showSnackbar(
-                                    activity.getString(
-                                        if (ok) RootShell.MSG_RESTART_OK else RootShell.MSG_RESTART_FAIL
-                                    )
-                                )
-                            }
-                        },
-                    ) {
-                        if (saving) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(18.dp),
-                                strokeWidth = 2.dp,
-                            )
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        Text(stringResource(R.string.accent_apply))
+            BottomAction(text = stringResource(R.string.accent_apply), enabled = true, busy = saving) {
+                saving = true
+                scope.launch {
+                    val ok = withContext(Dispatchers.IO) {
+                        repo.saveAccent(mode, color, tone)
+                        RootShell.restartGboard()
                     }
+                    saving = false
+                    Toast.makeText(context, if (ok) okMsg else failMsg, Toast.LENGTH_SHORT).show()
                 }
             }
         },
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        ) {
-            if (!repo.shared) {
-                item {
-                    NotSharedWarningCard(modifier = Modifier.padding(bottom = 12.dp))
-                }
-            }
+    ) {
+        if (!repo.shared) item { NotSharedWarning() }
+        item { Note(stringResource(R.string.accent_desc)) }
 
-            item {
-                Text(
-                    text = stringResource(R.string.accent_desc),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
+        item {
+            SmallTitle(stringResource(R.string.accent_section_source))
+            Group {
+                val labels = ACCENT_MODES.map { stringResource(it.second) }
+                val index = ACCENT_MODES.indexOfFirst { it.first == mode }.coerceAtLeast(0)
+                OverlayDropdownPreference(
+                    title = stringResource(R.string.accent_section_source),
+                    summary = labels[index],
+                    startAction = { RowIcon(MiuixIcons.Regular.Theme) },
+                    items = labels,
+                    selectedIndex = index,
+                    onSelectedIndexChange = { mode = ACCENT_MODES[it].first },
                 )
             }
+        }
 
-            item { SectionHeader(stringResource(R.string.accent_section_source)) }
-            item {
-                SettingsGroupCard {
-                    ACCENT_MODES.forEachIndexed { index, (value, labelRes) ->
-                        if (index > 0) GroupDivider()
-                        ListItem(
-                            modifier = Modifier.clickable { mode = value },
-                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            leadingContent = {
-                                RadioButton(
-                                    selected = mode == value,
-                                    onClick = { mode = value },
-                                )
-                            },
-                            headlineContent = { Text(stringResource(labelRes)) },
+        if (mode == Prefs.MODE_WALLPAPER || mode == Prefs.MODE_IMAGE) item {
+            SmallTitle(stringResource(R.string.accent_section_tone))
+            Group {
+                Box(modifier = Modifier.padding(16.dp)) {
+                    when {
+                        mode == Prefs.MODE_IMAGE && imageLoading -> Row(verticalAlignment = Alignment.CenterVertically) {
+                            Spinner()
+                            Text(stringResource(R.string.accent_image_loading), color = MiuixTheme.colorScheme.onSurfaceVariantSummary)
+                        }
+
+                        tones != null -> Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                            for (i in 0 until 3) ToneSwatch(
+                                color = tones[i],
+                                label = stringResource(ACCENT_TONE_RES[i]),
+                                selected = i == tone,
+                                modifier = Modifier.weight(1f),
+                                onClick = { tone = i },
+                            )
+                        }
+
+                        else -> Text(
+                            if (mode == Prefs.MODE_WALLPAPER) stringResource(R.string.accent_wallpaper_unsupported) else imageMsg,
+                            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
                         )
                     }
                 }
             }
+        }
 
-            if (mode == Prefs.MODE_WALLPAPER || mode == Prefs.MODE_IMAGE) {
-                item { SectionHeader(stringResource(R.string.accent_section_tone)) }
-                item {
-                    SettingsGroupCard {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            if (mode == Prefs.MODE_IMAGE && imageLoading) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                ) {
-                                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-                                    Text(
-                                        text = stringResource(R.string.accent_image_loading),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        if (mode == Prefs.MODE_CUSTOM) item {
+            SmallTitle(stringResource(R.string.accent_section_pick))
+            Group {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    ACCENT_PRESETS.chunked(6).forEach { row ->
+                        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            for (i in 0 until 6) {
+                                val preset = row.getOrNull(i)
+                                if (preset == null) {
+                                    Spacer(Modifier.weight(1f))
+                                } else {
+                                    Swatch(
+                                        color = preset,
+                                        selected = (preset and 0xFFFFFF) == (color and 0xFFFFFF),
+                                        modifier = Modifier.weight(1f).aspectRatio(1f),
+                                        onClick = { setColor(preset); pickerKey++ },
                                     )
                                 }
-                            } else if (tones != null) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceEvenly,
-                                ) {
-                                    for (i in 0 until 3) {
-                                        val selected = i == tone
-                                        val swatchColor = Color(tones[i] or 0xFF000000.toInt())
-                                        Column(
-                                            modifier = Modifier
-                                                .weight(1f)
-                                                .clickable { tone = i }
-                                                .padding(vertical = 4.dp),
-                                            horizontalAlignment = Alignment.CenterHorizontally,
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(64.dp)
-                                                    .clip(CircleShape)
-                                                    .background(swatchColor)
-                                                    .border(
-                                                        width = if (selected) 3.dp else 1.dp,
-                                                        color = if (selected) {
-                                                            MaterialTheme.colorScheme.primary
-                                                        } else {
-                                                            MaterialTheme.colorScheme.outlineVariant
-                                                        },
-                                                        shape = CircleShape,
-                                                    ),
-                                                contentAlignment = Alignment.Center,
-                                            ) {
-                                                if (selected) {
-                                                    Icon(
-                                                        imageVector = Icons.Rounded.Check,
-                                                        contentDescription = null,
-                                                        tint = if (swatchColor.luminance() > 0.45f) Color(0xFF111111) else Color.White,
-                                                    )
-                                                }
-                                            }
-                                            Spacer(Modifier.height(8.dp))
-                                            Text(
-                                                text = stringResource(ACCENT_TONE_RES[i]),
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                                textAlign = TextAlign.Center,
-                                            )
-                                            Text(
-                                                text = String.format("#%06X", tones[i] and 0xFFFFFF),
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                textAlign = TextAlign.Center,
-                                            )
-                                        }
-                                    }
-                                }
-                            } else if (toneStatusMsg != null) {
-                                Text(
-                                    text = toneStatusMsg,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
                             }
                         }
                     }
-                }
-            }
-
-            if (mode == Prefs.MODE_CUSTOM) {
-                item { SectionHeader(stringResource(R.string.accent_section_pick)) }
-                item {
-                    SettingsGroupCard {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            val rows = ACCENT_PRESETS.chunked(6)
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                rows.forEach { rowColors ->
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                    ) {
-                                        for (colIdx in 0 until 6) {
-                                            if (colIdx < rowColors.size) {
-                                                val preset = rowColors[colIdx]
-                                                val selected = (preset and 0xFFFFFF) == (color and 0xFFFFFF)
-                                                val swatch = Color(preset)
-                                                Box(
-                                                    modifier = Modifier
-                                                        .weight(1f)
-                                                        .aspectRatio(1f)
-                                                        .clip(CircleShape)
-                                                        .background(swatch)
-                                                        .border(
-                                                            width = if (selected) 3.dp else 1.dp,
-                                                            color = if (selected) {
-                                                                MaterialTheme.colorScheme.primary
-                                                            } else {
-                                                                MaterialTheme.colorScheme.outlineVariant
-                                                            },
-                                                            shape = CircleShape,
-                                                        )
-                                                        .clickable { updateColor(preset, updateHex = true) },
-                                                    contentAlignment = Alignment.Center,
-                                                ) {
-                                                    if (selected) {
-                                                        Icon(
-                                                            imageVector = Icons.Rounded.Check,
-                                                            contentDescription = null,
-                                                            modifier = Modifier.size(18.dp),
-                                                            tint = if (swatch.luminance() > 0.45f) Color(0xFF111111) else Color.White,
-                                                        )
-                                                    }
-                                                }
-                                            } else {
-                                                Spacer(Modifier.weight(1f))
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-
-                            OutlinedTextField(
-                                value = hexText,
-                                onValueChange = { raw ->
-                                    val filtered = raw.filter { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }
-                                        .take(6)
-                                        .uppercase()
-                                    hexText = filtered
-                                    if (filtered.length == 6) {
-                                        val parsed = filtered.toIntOrNull(16)
-                                        if (parsed != null) {
-                                            updateColor(0xFF000000.toInt() or parsed, updateHex = false)
-                                        }
-                                    }
-                                },
-                                label = { Text(stringResource(R.string.accent_hex_label)) },
-                                prefix = { Text("#") },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-
-                            val r = AndroidColor.red(color)
-                            val g = AndroidColor.green(color)
-                            val b = AndroidColor.blue(color)
-
-                            RgbSliderRow(stringResource(R.string.accent_rgb_r), r) { newR ->
-                                updateColor(AndroidColor.rgb(newR, g, b), updateHex = true)
-                            }
-                            RgbSliderRow(stringResource(R.string.accent_rgb_g), g) { newG ->
-                                updateColor(AndroidColor.rgb(r, newG, b), updateHex = true)
-                            }
-                            RgbSliderRow(stringResource(R.string.accent_rgb_b), b) { newB ->
-                                updateColor(AndroidColor.rgb(r, g, newB), updateHex = true)
-                            }
-                        }
+                    key(pickerKey) {
+                        ColorPicker(
+                            color = Color(color),
+                            onColorChanged = { c -> setColor(c.toArgb()) },
+                        )
                     }
-                }
-            }
-
-            item { SectionHeader(stringResource(R.string.accent_section_entry)) }
-            item {
-                SettingsGroupCard {
-                    SwitchItem(
-                        title = stringResource(R.string.accent_entry_title),
-                        subtitle = stringResource(R.string.accent_entry_sub),
-                        icon = Icons.AutoMirrored.Rounded.OpenInNew,
-                        checked = accentEntry,
-                        onCheckedChange = {
-                            accentEntry = it
-                            repo.setBool(Prefs.ACCENT_ENTRY, it)
+                    TextField(
+                        value = hex,
+                        onValueChange = { raw ->
+                            hex = raw.removePrefix("#").filter { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }.take(6).uppercase()
+                            if (hex.length == 6) hex.toIntOrNull(16)?.let { setColor(it, fromHex = true); pickerKey++ }
                         },
+                        label = stringResource(R.string.accent_hex_label),
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }
+        }
 
-            item { Spacer(Modifier.height(16.dp)) }
+        item {
+            SmallTitle(stringResource(R.string.accent_section_entry))
+            Group {
+                PrefSwitch(repo, Prefs.ACCENT_ENTRY, MiuixIcons.Regular.Link,
+                    stringResource(R.string.accent_entry_title), stringResource(R.string.accent_entry_sub))
+            }
         }
     }
 }
 
+/** 圆形色块，选中时加主色描边和对号。 */
 @Composable
-private fun RgbSliderRow(
-    label: String,
-    value: Int,
-    onValueChange: (Int) -> Unit,
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
+private fun Swatch(color: Int, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val c = Color(color or 0xFF000000.toInt())
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(c)
+            .border(
+                width = if (selected) 3.dp else 1.dp,
+                color = if (selected) MiuixTheme.colorScheme.primary else MiuixTheme.colorScheme.dividerLine,
+                shape = CircleShape,
+            )
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier.width(24.dp),
+        if (selected) Icon(
+            Icons.Rounded.Check,
+            contentDescription = null,
+            tint = if (c.luminance() > 0.45f) Color(0xFF111111) else Color.White,
+            modifier = Modifier.size(18.dp),
         )
-        Slider(
-            value = value.toFloat(),
-            onValueChange = { onValueChange(it.toInt().coerceIn(0, 255)) },
-            valueRange = 0f..255f,
-            modifier = Modifier.weight(1f),
-        )
+    }
+}
+
+/** 深浅三档里的一档：大色块 + 名称 + 色码。 */
+@Composable
+private fun ToneSwatch(color: Int, label: String, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier = modifier.clickable(onClick = onClick).padding(vertical = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Swatch(color, selected, Modifier.size(64.dp), onClick)
+        Spacer(Modifier.height(8.dp))
+        Text(label, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal, textAlign = TextAlign.Center)
         Text(
-            text = value.toString(),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.End,
-            modifier = Modifier.width(34.dp),
+            "#%06X".format(color and 0xFFFFFF),
+            fontSize = 12.sp,
+            color = MiuixTheme.colorScheme.onSurfaceVariantSummary,
+            textAlign = TextAlign.Center,
         )
     }
 }
