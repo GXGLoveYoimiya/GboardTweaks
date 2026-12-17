@@ -18,8 +18,8 @@ import java.util.WeakHashMap;
  * 读取它的 SoftKeyDef（按键定义）里 SLIDE_UP/DOWN/LEFT/RIGHT 四个动作对应的文字，画在键帽四边。
  * 只处理至少有 2 个划向的键（12 键这类翻转键盘），QWERTY 上"下滑出符号"那种只有 1 个划向的键不受影响。
  *
- * 用到的字段（Gboard 18.6.3）：SoftKeyView.e = SoftKeyDef；SoftKeyDef.h = 动作列表；
- * ActionDef.e = 手势类型枚举（PRESS/SLIDE_UP/...，枚举名未混淆）；ActionDef.f = 按键数据列表；按键数据.e = 文字。
+ * 用到的字段（Gboard 18.6.x / 18.8.x）：SoftKeyView.e = SoftKeyDef；SoftKeyDef.h/f = 动作列表、i/g = 文字列表；
+ * ActionDef.e/c = 手势类型枚举（PRESS/SLIDE_UP/...，枚举名未混淆）；ActionDef.f/d = 按键数据列表、p/n = 弹出标签；按键数据.e = 文字。
  */
 final class FlickHints {
     private static final String TAG = "GboardTweaks";
@@ -46,6 +46,19 @@ final class FlickHints {
     private FlickHints() {
     }
 
+    private static String DEF_ACTIONS, DEF_LABELS, ACT_TYPE, ACT_DATA, ACT_POPUP;
+
+    /** 字段存在，且类型是 type 或其子类 */
+    private static boolean hasField(Class<?> cls, String name, Class<?> type) {
+        for (Class<?> c = cls; c != null; c = c.getSuperclass()) {
+            try {
+                return type.isAssignableFrom(c.getDeclaredField(name).getType());
+            } catch (NoSuchFieldException ignored) {
+            }
+        }
+        return false;
+    }
+
     private static boolean hasField(Class<?> cls, String name) {
         for (Class<?> c = cls; c != null; c = c.getSuperclass()) {
             try {
@@ -66,13 +79,25 @@ final class FlickHints {
         }
         Class<?> skd = XposedHelpers.findClassIfExists("com.google.android.libraries.inputmethod.metadata.SoftKeyDef", cl);
         Class<?> act = XposedHelpers.findClassIfExists("com.google.android.libraries.inputmethod.metadata.ActionDef", cl);
+        // 18.8 起 SoftKeyDef 构造参数从 10 个变为 20 个，字段整体改名（与 KeySwap 相同的判断）
+        boolean isNew = false;
+        if (skd != null) {
+            for (java.lang.reflect.Constructor<?> c : skd.getDeclaredConstructors()) {
+                if (c.getParameterTypes().length == 20) isNew = true;
+            }
+        }
+        DEF_ACTIONS = isNew ? "f" : "h";
+        DEF_LABELS = isNew ? "g" : "i";
+        ACT_TYPE = isNew ? "c" : "e";
+        ACT_DATA = isNew ? "d" : "f";
+        ACT_POPUP = isNew ? "n" : "p";
         String missing = null;
         if (!hasField(skv, "e")) missing = "SoftKeyView.e";
-        else if (skd == null || !hasField(skd, "h")) missing = "SoftKeyDef.h";
-        else if (!hasField(skd, "i")) missing = "SoftKeyDef.i";
-        else if (act == null || !hasField(act, "e")) missing = "ActionDef.e";
-        else if (!hasField(act, "f")) missing = "ActionDef.f";
-        else if (!hasField(act, "p")) missing = "ActionDef.p";
+        else if (skd == null || !hasField(skd, DEF_ACTIONS, List.class)) missing = "SoftKeyDef." + DEF_ACTIONS;
+        else if (!hasField(skd, DEF_LABELS, List.class)) missing = "SoftKeyDef." + DEF_LABELS;
+        else if (act == null || !hasField(act, ACT_TYPE, Enum.class)) missing = "ActionDef." + ACT_TYPE;
+        else if (!hasField(act, ACT_DATA, List.class)) missing = "ActionDef." + ACT_DATA;
+        else if (!hasField(act, ACT_POPUP, List.class)) missing = "ActionDef." + ACT_POPUP;
         if (missing != null) {
             XposedBridge.log(TAG + ": 12 键划向提示：字段未找到 " + missing);
             Status.fail("ja_flick", "field_not_found|" + missing);
@@ -188,18 +213,18 @@ final class FlickHints {
 
     private static Info parse(Object def) {
         try {
-            Object actions = XposedHelpers.getObjectField(def, "h");
+            Object actions = XposedHelpers.getObjectField(def, DEF_ACTIONS);
             if (!(actions instanceof List)) return NONE;
             String[] r = new String[4];
             String tap = null;
             int n = 0;
             for (Object a : (List<?>) actions) {
-                Object type = XposedHelpers.getObjectField(a, "e");
+                Object type = XposedHelpers.getObjectField(a, ACT_TYPE);
                 if (!(type instanceof Enum)) continue;
                 String name = ((Enum<?>) type).name();
                 // 优先用弹出标签（长按弹窗里显示的字），没有再用按键数据
-                String t = label(XposedHelpers.getObjectField(a, "p"));
-                if (t == null) t = text(XposedHelpers.getObjectField(a, "f"));
+                String t = label(XposedHelpers.getObjectField(a, ACT_POPUP));
+                if (t == null) t = text(XposedHelpers.getObjectField(a, ACT_DATA));
                 if (name.equals("PRESS")) {
                     // 点击动作的弹出标签是整组（如 "あ い う え お"），取第一个
                     if (t != null) {
@@ -222,9 +247,9 @@ final class FlickHints {
                 }
             }
             if (n < 2) return NONE;
-            // Gboard 显示的标签（SoftKeyDef.i）不是点击字时（英文 12 键：显示 ABC 和小号 2，点击是 A），整键重画
+            // Gboard 显示的标签（SoftKeyDef 文字列表）不是点击字时（英文 12 键：显示 ABC 和小号 2，点击是 A），整键重画
             String center = null;
-            Object labels = XposedHelpers.getObjectField(def, "i");
+            Object labels = XposedHelpers.getObjectField(def, DEF_LABELS);
             if (tap != null && tap.codePointCount(0, tap.length()) <= 3 && labels instanceof List && ((List<?>) labels).size() == 1) {
                 Object l0 = ((List<?>) labels).get(0);
                 if (l0 instanceof CharSequence && !tap.equals(l0.toString().trim())) center = tap;
