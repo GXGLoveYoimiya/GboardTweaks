@@ -6,6 +6,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.view.HapticFeedbackConstants
 import android.widget.Toast
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -58,6 +59,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -93,6 +95,8 @@ import top.yukonga.miuix.kmp.icon.extended.Contacts
 import top.yukonga.miuix.kmp.icon.extended.Copy
 import top.yukonga.miuix.kmp.icon.extended.Hide
 import top.yukonga.miuix.kmp.icon.extended.Home
+import top.yukonga.miuix.kmp.icon.extended.Info
+import top.yukonga.miuix.kmp.icon.extended.Favorites
 import top.yukonga.miuix.kmp.icon.extended.Layers
 import top.yukonga.miuix.kmp.icon.extended.Link
 import top.yukonga.miuix.kmp.icon.extended.Ok
@@ -125,7 +129,7 @@ class MainActivity : LocalizedActivity() {
 
     companion object {
         /** 适配并测试过的 Gboard 版本（模块依赖它的内部类，版本不同可能部分失效）。 */
-        const val TESTED_GBOARD = "18.6.11"
+        const val TESTED_GBOARD = "18.8.4"
         const val REPO = "https://github.com/GXGLoveYoimiya/GboardTweaks"
         private const val UI_PREFS = "ui"
         const val KEY_FLOATING_NAV = "floating_nav"
@@ -302,6 +306,7 @@ private fun HomePage(repo: SettingsRepo, enabled: Int, go: (Int) -> Unit, bottom
     val mismatch = gboard != null && gboard != MainActivity.TESTED_GBOARD
     val (verName, verCode) = remember { appVersion(context) }
     var restarting by remember { mutableStateOf(false) }
+    val view = LocalView.current
 
     val okMsg = stringResource(RootShell.MSG_RESTART_OK)
     val failMsg = stringResource(RootShell.MSG_RESTART_FAIL)
@@ -317,8 +322,15 @@ private fun HomePage(repo: SettingsRepo, enabled: Int, go: (Int) -> Unit, bottom
 
     // 右上角：重新启动 Gboard（改完开关后用），重启中显示转圈
     PageList(stringResource(R.string.app_name), bottom = bottom, userScrollEnabled = gestureAxis.intValue != AXIS_H, actions = {
-        if (restarting) Spinner()
-        else IconButton(onClick = { restart() }, enabled = gboard != null, modifier = Modifier.padding(end = 4.dp)) {
+        // 点了只给一下触感反馈，不换图标、不转圈；重启完弹提示。重启进行中再点不重复执行
+        IconButton(
+            onClick = {
+                view.performHapticFeedback(HapticFeedbackConstants.CONTEXT_CLICK)
+                restart()
+            },
+            enabled = gboard != null,
+            modifier = Modifier.padding(end = 4.dp),
+        ) {
             Icon(MiuixIcons.Regular.Refresh, contentDescription = stringResource(R.string.main_restart_gboard),
                 tint = MiuixTheme.colorScheme.onBackground)
         }
@@ -659,6 +671,7 @@ private fun SettingsPage(
                     Triple(MiuixIcons.Regular.Report, R.string.settings_issues, MainActivity.REPO + "/issues"),
                     Triple(MiuixIcons.Regular.Contacts, R.string.settings_author, "https://github.com/GXGLoveYoimiya"),
                     Triple(MiuixIcons.Regular.Community, R.string.settings_blog, "https://gxgloveyoimiya.github.io"),
+                    Triple(MiuixIcons.Regular.Favorites, R.string.settings_donate, "https://gxgloveyoimiya.github.io/donate"),
                 ).forEach { (ic, label, url) ->
                     ArrowPreference(
                         title = stringResource(label),
@@ -667,6 +680,11 @@ private fun SettingsPage(
                         onClick = { openUrl(context, url) },
                     )
                 }
+                BasicComponent(
+                    title = stringResource(R.string.settings_license),
+                    summary = stringResource(R.string.settings_license_gpl3),
+                    startAction = { RowIcon(MiuixIcons.Regular.Info) },
+                )
             }
         }
     }

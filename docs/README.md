@@ -43,7 +43,7 @@
 ## 要求
 
 - Android 12 及以上，已 Root，装有 LSPosed（或兼容的 Xposed 框架）
-- Gboard（在 18.6.8 – 18.6.11 上测试）
+- Gboard（在 18.6.8 – 18.8.4 上测试）
 - 目前只在 Xiaomi 15 Pro 上实测过。其他机型理论上也能用，遇到问题欢迎在 [Issues](https://github.com/GXGLoveYoimiya/GboardTweaks/issues) 反馈。
 
 ## 安装

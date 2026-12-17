@@ -34,17 +34,37 @@ final class JapaneseHalfWidth {
     private JapaneseHalfWidth() {
     }
 
+    /**
+     * 各版本 Gboard 的混淆名：Mozc 配置构建类、protobuf 消息基类、基类里的未知字段、未知字段集类、ByteString 类。
+     * 同一个短名在别的版本里可能是另一个类，整组一起试，字段对不上就换下一组。
+     */
+    private static final String[][] NAMES = {
+            {"iev", "aaej", "cG", "aago", "aadl"}, // 18.6.x
+            {"ilf", "aaxg", "cR", "aazl", "aawi"}, // 18.8.4
+    };
+
     static void setup(ClassLoader cl) throws Throwable {
-        Class<?> iev = XposedHelpers.findClassIfExists("iev", cl);
-        Class<?> msgBase = XposedHelpers.findClassIfExists("aaej", cl);
-        Class<?> unknownCls = XposedHelpers.findClassIfExists("aago", cl);
-        Class<?> byteStringCls = XposedHelpers.findClassIfExists("aadl", cl);
-        if (iev == null || msgBase == null || unknownCls == null || byteStringCls == null) {
-            XposedBridge.log(TAG + ": 日文半角：类未找到，Gboard 版本不兼容");
-            Status.fail("ja_halfwidth", "class_not_found");
-            return;
+        Throwable last = null;
+        for (String[] n : NAMES) {
+            try {
+                if (setup(cl, n)) return;
+            } catch (NoSuchFieldException | NoSuchMethodException e) {
+                last = e;
+            }
         }
-        final Field unknownField = msgBase.getDeclaredField("cG");
+        if (last != null) throw last;
+        XposedBridge.log(TAG + ": 日文半角：类未找到，Gboard 版本不兼容");
+        Status.fail("ja_halfwidth", "class_not_found");
+    }
+
+    private static boolean setup(ClassLoader cl, String[] n) throws Throwable {
+        Class<?> iev = XposedHelpers.findClassIfExists(n[0], cl);
+        Class<?> msgBase = XposedHelpers.findClassIfExists(n[1], cl);
+        Class<?> unknownCls = XposedHelpers.findClassIfExists(n[3], cl);
+        Class<?> byteStringCls = XposedHelpers.findClassIfExists(n[4], cl);
+        if (iev == null || msgBase == null || unknownCls == null || byteStringCls == null) return false;
+        final Field unknownField = msgBase.getDeclaredField(n[2]);
+        if (unknownField.getType() != unknownCls) throw new NoSuchFieldException(n[1] + "." + n[2]);
         unknownField.setAccessible(true);
         final Field fCount = unknownCls.getDeclaredField("b");
         final Field fTags = unknownCls.getDeclaredField("c");
@@ -63,13 +83,13 @@ final class JapaneseHalfWidth {
         if (bs == null) {
             XposedBridge.log(TAG + ": 日文半角：ByteString 工厂方法未找到");
             Status.fail("ja_halfwidth", "bytestring_factory_not_found");
-            return;
+            return true;
         }
         final Object ruleAlpha = bs.invoke(null, (Object) rule("A", HALF_WIDTH, HALF_WIDTH));
         final Object ruleDigit = bs.invoke(null, (Object) rule("0", HALF_WIDTH, HALF_WIDTH));
         final int tag = (FIELD_RULES << 3) | 2;
 
-        int n = 0;
+        int hooked = 0;
         for (Method m : iev.getDeclaredMethods()) {
             Class<?>[] p = m.getParameterTypes();
             if (!m.getName().equals("c") || !Modifier.isStatic(m.getModifiers()) || p.length != 1) continue;
@@ -104,10 +124,11 @@ final class JapaneseHalfWidth {
                     }
                 }
             });
-            n++;
+            hooked++;
         }
-        XposedBridge.log(TAG + ": 日文半角挂钩 " + n + "/1");
-        Status.check("ja_halfwidth", n == 1, n == 1 ? "" : "config_builder_not_found");
+        XposedBridge.log(TAG + ": 日文半角挂钩 " + hooked + "/1（" + n[0] + "）");
+        Status.check("ja_halfwidth", hooked == 1, hooked == 1 ? "" : "config_builder_not_found");
+        return true;
     }
 
     /** 序列化一条 CharacterFormRule */

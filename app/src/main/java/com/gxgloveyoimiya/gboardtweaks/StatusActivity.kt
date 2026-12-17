@@ -113,7 +113,6 @@ private fun statusNameRes(id: String): Int? = when (id) {
 private fun statusDetailRes(id: String): Int? = when (id) {
     "class_not_found" -> R.string.status_detail_class_not_found
     "class_not_found_incompat" -> R.string.status_detail_class_not_found_incompat
-    "method_not_found_incompat" -> R.string.status_detail_method_not_found_incompat
     "paste_method_not_found" -> R.string.status_detail_paste_method_not_found
     "old_list_path_not_found" -> R.string.status_detail_old_list_path_not_found
     "cleanup_method_not_found" -> R.string.status_detail_cleanup_method_not_found
@@ -135,7 +134,6 @@ private fun statusDetailRes(id: String): Int? = when (id) {
     "key_entry_not_found" -> R.string.status_detail_key_entry_not_found
     "cursor_method_not_found" -> R.string.status_detail_cursor_method_not_found
     "style_class_not_found" -> R.string.status_detail_style_class_not_found
-    "style_method_not_found" -> R.string.status_detail_style_method_not_found
     "pref_class_not_found" -> R.string.status_detail_pref_class_not_found
     "pref_add_method_not_found" -> R.string.status_detail_pref_add_method_not_found
     else -> null

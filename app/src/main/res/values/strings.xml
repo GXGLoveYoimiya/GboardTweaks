@@ -150,7 +150,6 @@
     <!-- Status item details -->
     <string name="status_detail_class_not_found">Class not found</string>
     <string name="status_detail_class_not_found_incompat">Class not found, incompatible Gboard version</string>
-    <string name="status_detail_method_not_found_incompat">Method not found, incompatible Gboard version</string>
     <string name="status_detail_paste_method_not_found">Paste method not found</string>
     <string name="status_detail_old_list_path_not_found">Legacy list path not found; some views may still show only 5 items</string>
     <string name="status_detail_cleanup_method_not_found">Cleanup method not found; pinned items may still be limited to 100</string>
@@ -172,7 +171,6 @@
     <string name="status_detail_key_entry_not_found">Key entry not found (%1$s/%2$s)</string>
     <string name="status_detail_cursor_method_not_found">Cursor change method not found</string>
     <string name="status_detail_style_class_not_found">Style class not found</string>
-    <string name="status_detail_style_method_not_found">Style method not found</string>
     <string name="status_detail_pref_class_not_found">Preference class not found</string>
     <string name="status_detail_pref_add_method_not_found">Preference list method not found</string>
     <string name="main_section_other">Other</string>
@@ -227,4 +225,7 @@
     <string name="sub_py_section_more">Other</string>
     <string name="status_section_items">Results</string>
     <plurals name="features_on"><item quantity="one">%1$d of %2$d on</item><item quantity="other">%1$d of %2$d on</item></plurals>
+    <string name="settings_donate">Donate</string>
+    <string name="settings_license">License</string>
+    <string name="settings_license_gpl3" translatable="false">GPL-3.0</string>
 </resources>

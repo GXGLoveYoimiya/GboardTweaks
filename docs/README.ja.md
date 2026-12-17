@@ -43,7 +43,7 @@ Gboard（Google キーボード）にピンイン入力、日本語入力、ク�
 ## 動作環境
 
 - Android 12 以上、Root 化済み、LSPosed（または互換性のある Xposed フレームワーク）導入済み
-- Gboard（18.6.8 – 18.6.11 で動作確認済み）
+- Gboard（18.6.8 – 18.8.4 で動作確認済み）
 - 現在は Xiaomi 15 Pro でのみ実機テストを行っています。他の機種でも理論上は動作しますが、問題が発生した場合は [Issues](https://github.com/GXGLoveYoimiya/GboardTweaks/issues) までご報告ください。
 
 ## インストール

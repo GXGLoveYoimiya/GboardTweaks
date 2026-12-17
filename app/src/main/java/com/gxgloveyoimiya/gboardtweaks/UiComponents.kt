@@ -176,16 +176,17 @@ fun TextIcon(ch: String) {
 fun PrefSwitch(
     repo: SettingsRepo,
     key: String,
-    icon: ImageVector,
+    icon: ImageVector?,
     title: String,
     summary: String,
+    textIcon: String? = null, // 用字当图标时传这个（icon 传 null）
     onChange: (Boolean) -> Unit = {},
 ) {
     var on by remember { mutableStateOf(repo.getBool(key)) }
     SwitchPreference(
         title = title,
         summary = summary,
-        startAction = { RowIcon(icon) },
+        startAction = { if (textIcon != null) TextIcon(textIcon) else if (icon != null) RowIcon(icon) },
         checked = on,
         onCheckedChange = { v -> on = v; repo.setBool(key, v); onChange(v) },
     )

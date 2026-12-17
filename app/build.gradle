@@ -13,8 +13,8 @@ android {
         applicationId 'com.gxgloveyoimiya.gboardtweaks'
         minSdk 31
         targetSdk 37
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.2'
     }
 
     // 只保留界面支持的四种语言，去掉依赖库自带的其他语言，免得库里的文字和界面语言不一致

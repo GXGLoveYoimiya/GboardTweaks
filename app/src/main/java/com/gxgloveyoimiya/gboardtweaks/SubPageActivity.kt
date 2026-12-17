@@ -30,7 +30,6 @@ import top.yukonga.miuix.kmp.icon.extended.Show
 import top.yukonga.miuix.kmp.icon.extended.Sort
 import top.yukonga.miuix.kmp.icon.extended.Tasks
 import top.yukonga.miuix.kmp.icon.extended.Timer
-import top.yukonga.miuix.kmp.icon.extended.Translate
 import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 
 enum class SubPage(@StringRes val titleRes: Int) {
@@ -118,8 +117,8 @@ private fun LazyListScope.japaneseSection(repo: SettingsRepo) {
     item {
         SmallTitle(stringResource(R.string.sub_japanese))
         Group {
-            PrefSwitch(repo, Prefs.JA_HALF, MiuixIcons.Regular.Translate,
-                stringResource(R.string.sub_ja_half_title), stringResource(R.string.sub_ja_half_sub))
+            PrefSwitch(repo, Prefs.JA_HALF, null,
+                stringResource(R.string.sub_ja_half_title), stringResource(R.string.sub_ja_half_sub), textIcon = "半")
             PrefSwitch(repo, Prefs.JA_FLICK_KANA, MiuixIcons.Regular.Notes,
                 stringResource(R.string.sub_ja_flick_kana_title), stringResource(R.string.sub_ja_flick_kana_sub))
             PrefSwitch(repo, Prefs.JA_FLICK_ALPHA, MiuixIcons.Regular.GridView,

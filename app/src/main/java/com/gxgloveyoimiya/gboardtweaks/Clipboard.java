@@ -15,7 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * 剪贴板：保留更久、保存更多。
  *
- * Gboard 原逻辑（18.6.3，ClipboardContentProviderUtils = fof，ClipboardDataHandler = fok）：
+ * Gboard 原逻辑（18.6.3，ClipboardContentProviderUtils = fof，ClipboardDataHandler = fok；18.8.4 起名字不同，见 NAMES）：
  *  - fof.a(Context)：未固定条目的保留时长，默认 1 小时；过期的会被 fok.g() 从数据库删掉；
  *  - fof.k(Context, boolean) 和旧路径 fnb.call()：生成剪贴板列表，未固定条目只显示最近 5 次复制，
  *    并且把"最老的显示条目时间"记成水位线，比它更老的以后永远不再显示；固定条目最多 100；
@@ -43,17 +43,48 @@ final class Clipboard {
     private Clipboard() {
     }
 
+    /**
+     * 各版本 Gboard 的混淆名。顺序：工具类、数据处理类、条目类、不可变列表类、列表工厂方法、旧列表路径 Callable、
+     * 数据处理类的 Context 字段、计数字段、清理方法、剪贴板面板的粘贴方法、面板的 Context 字段。
+     * 同一个短名在别的版本里可能是另一个类，所以整组一起试：按结构核对不通过就换下一组。
+     */
+    private static final String[][] NAMES = {
+            // 18.6.x
+            {"fof", "fok", "fmy", "whe", "o", "fnb", "c", "g", "g", "C", "z"},
+            // 18.8.4
+            {"fsi", "fsn", "frb", "wyz", "n", "fre", "b", "f", "h", "D", "y"},
+    };
+    private static String hCtx, hCount, kbCtx;
+
     static void setup(ClassLoader cl) throws Throwable {
-        Class<?> fof = XposedHelpers.findClassIfExists("fof", cl);
-        Class<?> fok = XposedHelpers.findClassIfExists("fok", cl);
-        Class<?> fmy = XposedHelpers.findClassIfExists("fmy", cl);
-        Class<?> whe = XposedHelpers.findClassIfExists("whe", cl);
-        Class<?> fnb = XposedHelpers.findClassIfExists("fnb", cl);
-        if (fof == null || fok == null || fmy == null || whe == null) {
-            Status.fail("clip", "class_not_found_incompat");
-            return;
+        Throwable last = null;
+        for (String[] n : NAMES) {
+            try {
+                if (setup(cl, n)) return;
+            } catch (NoSuchFieldException | NoSuchMethodException e) {
+                last = e; // 这组名字对不上，试下一组
+            }
         }
+        if (last != null) throw last;
+        Status.fail("clip", "class_not_found_incompat");
+    }
+
+    /** 返回 false 表示这组类名不存在；结构不符抛 NoSuch*Exception。 */
+    private static boolean setup(ClassLoader cl, String[] n) throws Throwable {
+        Class<?> fof = XposedHelpers.findClassIfExists(n[0], cl);
+        Class<?> fok = XposedHelpers.findClassIfExists(n[1], cl);
+        Class<?> fmy = XposedHelpers.findClassIfExists(n[2], cl);
+        Class<?> whe = XposedHelpers.findClassIfExists(n[3], cl);
+        Class<?> fnb = XposedHelpers.findClassIfExists(n[5], cl);
+        if (fof == null || fok == null || fmy == null || whe == null) return false;
+        // 先核对结构（条目类的 _id 字段必须是 long），再装钩子：不会装一半
+        Field idCheck = fmy.getDeclaredField("d");
+        if (idCheck.getType() != long.class) throw new NoSuchFieldException(n[2] + ".d");
         Method retention = null, build = null;
+        query = null;
+        delete = null;
+        primaryTs = null;
+        immutable = null;
         for (Method m : fof.getDeclaredMethods()) {
             Class<?>[] p = m.getParameterTypes();
             if (!Modifier.isStatic(m.getModifiers())) continue;
@@ -68,7 +99,7 @@ final class Clipboard {
         }
         for (Method m : whe.getDeclaredMethods()) {
             Class<?>[] p = m.getParameterTypes();
-            if (m.getName().equals("o") && Modifier.isStatic(m.getModifiers()) && p.length == 1 && p[0] == java.util.Collection.class) immutable = m;
+            if (m.getName().equals(n[4]) && Modifier.isStatic(m.getModifiers()) && p.length == 1 && p[0] == java.util.Collection.class) immutable = m;
         }
         itemId = fmy.getDeclaredField("d");
         itemTime = fmy.getDeclaredField("e");
@@ -83,9 +114,11 @@ final class Clipboard {
         headB = fb.get(null);
         headC = fc.get(null);
         if (retention == null || build == null || query == null || delete == null || primaryTs == null || immutable == null) {
-            Status.fail("clip", "method_not_found_incompat");
-            return;
+            throw new NoSuchMethodException("clipboard methods (" + n[0] + ")");
         }
+        hCtx = n[6];
+        hCount = n[7];
+        kbCtx = n[10];
         for (Method m : new Method[]{query, delete, primaryTs, immutable, itemType}) m.setAccessible(true);
         itemId.setAccessible(true);
         itemTime.setAccessible(true);
@@ -129,7 +162,7 @@ final class Clipboard {
         // 4) 清理
         Method cleanup = null;
         for (Method m : fok.getDeclaredMethods()) {
-            if (m.getName().equals("g") && m.getParameterTypes().length == 0 && m.getReturnType() == void.class
+            if (m.getName().equals(n[8]) && m.getParameterTypes().length == 0 && m.getReturnType() == void.class
                     && !Modifier.isStatic(m.getModifiers())) cleanup = m;
         }
         if (cleanup != null) {
@@ -138,10 +171,10 @@ final class Clipboard {
                 protected void beforeHookedMethod(MethodHookParam p) {
                     if (!Prefs.on(Prefs.CLIP)) return;
                     try {
-                        Object c = XposedHelpers.getObjectField(p.thisObject, "c");
+                        Object c = XposedHelpers.getObjectField(p.thisObject, hCtx);
                         if (!(c instanceof Context)) return;
                         int left = cleanup((Context) c);
-                        Object g = XposedHelpers.getObjectField(p.thisObject, "g");
+                        Object g = XposedHelpers.getObjectField(p.thisObject, hCount);
                         if (g instanceof AtomicInteger) ((AtomicInteger) g).set(left);
                         p.setResult(null);
                     } catch (Throwable t) {
@@ -163,12 +196,12 @@ final class Clipboard {
             final Method clipUri = uriOf;
             clipUri.setAccessible(true);
             try {
-                XposedHelpers.findAndHookMethod(ck, "C", fmy, boolean.class, new XC_MethodHook() {
+                XposedHelpers.findAndHookMethod(ck, n[9], fmy, boolean.class, new XC_MethodHook() {
                     @Override
                     protected void afterHookedMethod(MethodHookParam p) {
                         if (!Prefs.on(Prefs.CLIP_PASTE_TOP)) return;
                         try {
-                            Object c = XposedHelpers.getObjectField(p.thisObject, "z");
+                            Object c = XposedHelpers.getObjectField(p.thisObject, kbCtx);
                             if (!(c instanceof Context)) return;
                             final Context ctx = (Context) c;
                             if (p.args[0] == null) return;
@@ -197,7 +230,8 @@ final class Clipboard {
         Status.check("clip_retention", true, "");
         Status.check("clip_count", oldPath, oldPath ? "" : "old_list_path_not_found");
         Status.check("clip_cleanup", cleanup != null, cleanup != null ? "" : "cleanup_method_not_found");
-        XposedBridge.log(TAG + ": 剪贴板挂钩完成");
+        XposedBridge.log(TAG + ": 剪贴板挂钩完成（" + n[0] + "）");
+        return true;
     }
 
     // ---------------------------------------------------------------- 设置

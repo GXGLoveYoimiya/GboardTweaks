@@ -73,15 +73,35 @@ final class ThemeAccent {
 
     // ---------------------------------------------------------------- 主题变量替换
 
+    /**
+     * 各版本 Gboard 的混淆名：StyleSheetProtoUtils、样式变量类。
+     * 同一个短名在别的版本里可能是另一个类，所以按结构核对（j(List, Set) 返回 Map、变量类有无参构造和 c/d/e 字段）。
+     */
+    private static final String[][] STYLE_NAMES = {
+            {"rko", "rma"}, // 18.6.x
+            {"rvn", "rwx"}, // 18.8.4
+    };
+
     private static void hookStyle(ClassLoader cl) throws Throwable {
-        Class<?> rko = XposedHelpers.findClassIfExists("rko", cl);
-        Class<?> rma = XposedHelpers.findClassIfExists("rma", cl);
-        if (rko == null || rma == null) {
-            XposedBridge.log(TAG + ": 强调色：样式类未找到");
-            Status.fail("accent_color", "style_class_not_found");
-            return;
+        Throwable last = null;
+        for (String[] n : STYLE_NAMES) {
+            try {
+                if (hookStyle(cl, n[0], n[1])) return;
+            } catch (NoSuchFieldException | NoSuchMethodException e) {
+                last = e;
+            }
         }
+        if (last != null) throw last;
+        XposedBridge.log(TAG + ": 强调色：样式类未找到");
+        Status.fail("accent_color", "style_class_not_found");
+    }
+
+    private static boolean hookStyle(ClassLoader cl, String utilsName, String varName_) throws Throwable {
+        Class<?> rko = XposedHelpers.findClassIfExists(utilsName, cl);
+        Class<?> rma = XposedHelpers.findClassIfExists(varName_, cl);
+        if (rko == null || rma == null) return false;
         Method resolve = null;
+        makeColor = null;
         for (Method m : rko.getDeclaredMethods()) {
             Class<?>[] p = m.getParameterTypes();
             if (!Modifier.isStatic(m.getModifiers())) continue;
@@ -92,11 +112,9 @@ final class ThemeAccent {
         varBits = rma.getDeclaredField("c");
         varName = rma.getDeclaredField("d");
         varValue = rma.getDeclaredField("e");
-        if (resolve == null || makeColor == null) {
-            XposedBridge.log(TAG + ": 强调色：方法未找到");
-            Status.fail("accent_color", "style_method_not_found");
-            return;
-        }
+        if (resolve == null || makeColor == null) throw new NoSuchMethodException(utilsName + " j/b");
+        if (varName.getType() != String.class || varValue.getType() != makeColor.getReturnType())
+            throw new NoSuchFieldException(varName_ + " d/e");
         makeColor.setAccessible(true);
         varCtor.setAccessible(true);
         varBits.setAccessible(true);
@@ -121,8 +139,9 @@ final class ThemeAccent {
                 }
             }
         });
-        XposedBridge.log(TAG + ": 主题强调色挂钩完成");
+        XposedBridge.log(TAG + ": 主题强调色挂钩完成（" + utilsName + "）");
         Status.ok("accent_color", "");
+        return true;
     }
 
     private static boolean isUserImageTheme(List<?> vars) throws IllegalAccessException {

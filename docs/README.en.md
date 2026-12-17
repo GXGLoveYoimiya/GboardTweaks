@@ -43,7 +43,7 @@ Every feature has its own toggle and is off by default; enable what you need in 
 ## Requirements
 
 - Android 12 or higher, Root access, and LSPosed (or a compatible Xposed framework)
-- Gboard (tested on 18.6.8 – 18.6.11)
+- Gboard (tested on 18.6.8 – 18.8.4)
 - Only tested on Xiaomi 15 Pro so far. It should work on other devices in theory; feel free to report issues in [Issues](https://github.com/GXGLoveYoimiya/GboardTweaks/issues).
 
 ## Installation

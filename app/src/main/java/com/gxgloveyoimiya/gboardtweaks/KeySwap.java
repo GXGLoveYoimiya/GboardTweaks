@@ -37,6 +37,18 @@ final class KeySwap {
     private static final Map<Object, Object> DOT = Collections.synchronizedMap(new WeakHashMap<>());
     private static final Map<Object, Object> ORIG_OF_DOT = Collections.synchronizedMap(new WeakHashMap<>());
 
+    /**
+     * SoftKeyDef / ActionDef 的字段布局（字段名按构造参数顺序）。18.8.4 起 SoftKeyDef 去掉了 Compose、加了 10 个参数，
+     * ActionDef 字段整体前移两位。ACT_IDX / LABEL_IDX / DESC_IDX 是构造参数里动作列表、文字列表、无障碍说明的位置。
+     */
+    private static final String[] DEF_OLD = {"e", "f", "g", "h", "i", "j", "k", "l", "m", "n"};
+    private static final String[] DEF_NEW = {"d", "e", "f", "g", "h", "i", "j", "k", "l", "m",
+            "n", "o", "p", "q", "r", "s", "t", "u", "v", "w"};
+    private static final String[] ACT_OLD = {"e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r"};
+    private static final String[] ACT_NEW = {"c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p"};
+    private static String[] defFields, actFields;
+    private static int actIdx, labelIdx, descIdx;
+
     private static Method setDef;
     private static Field defH, actE, actF;
     private static Constructor<?> defCtor, actCtor, pvaCtor;
@@ -52,19 +64,34 @@ final class KeySwap {
                 Class<?>[] p = m.getParameterTypes();
                 if (m.getName().equals("s") && p.length == 2 && p[0] == def && p[1] == long.class) mSetDef = m;
             }
-            defH = def.getDeclaredField("h");
+            for (Constructor<?> c : def.getDeclaredConstructors()) {
+                int len = c.getParameterTypes().length;
+                if (len == DEF_OLD.length || len == DEF_NEW.length) defCtor = c;
+            }
+            for (Constructor<?> c : act.getDeclaredConstructors()) if (c.getParameterTypes().length == 14) actCtor = c;
+            boolean isNew = defCtor != null && defCtor.getParameterTypes().length == DEF_NEW.length;
+            defFields = isNew ? DEF_NEW : DEF_OLD;
+            actFields = isNew ? ACT_NEW : ACT_OLD;
+            actIdx = isNew ? 2 : 3;
+            labelIdx = actIdx + 1;
+            descIdx = actIdx + 5;
+            defH = def.getDeclaredField(defFields[actIdx]);
             defH.setAccessible(true);
-            actE = act.getDeclaredField("e");
-            actF = act.getDeclaredField("f");
+            actE = act.getDeclaredField(actFields[0]);
+            actF = act.getDeclaredField(actFields[1]);
             actE.setAccessible(true);
             actF.setAccessible(true);
-            for (Constructor<?> c : def.getDeclaredConstructors()) if (c.getParameterTypes().length == 10) defCtor = c;
-            for (Constructor<?> c : act.getDeclaredConstructors()) if (c.getParameterTypes().length == 14) actCtor = c;
+            // 核对：字段类型要和构造参数对得上，否则说明布局又变了
+            if (defCtor != null && actCtor != null && (defH.getType() != defCtor.getParameterTypes()[actIdx]
+                    || actE.getType() != actCtor.getParameterTypes()[0] || actF.getType() != actCtor.getParameterTypes()[1])) {
+                XposedBridge.log(Hook.TAG + ": KeySwap 字段类型不符");
+                return "key_class_mismatch";
+            }
             Class<?> list = defH.getType();
             for (Method m : list.getDeclaredMethods()) {
                 Class<?>[] p = m.getParameterTypes();
                 if (Modifier.isStatic(m.getModifiers()) && m.getReturnType() == list && p.length == 1 && p[0] == Object[].class) {
-                    if (listOf == null || m.getName().equals("q")) listOf = m;
+                    if (listOf == null || m.getName().equals(isNew ? "p" : "q")) listOf = m;
                 }
             }
             if (mSetDef == null || defCtor == null || actCtor == null || listOf == null) {
@@ -157,10 +184,10 @@ final class KeySwap {
                 if ("PRESS".equals(String.valueOf(actE.get(a)))) a = dotAction(a);
                 acts.add(a);
             }
-            Object[] f = fields(orig, "e", "f", "g", "h", "i", "j", "k", "l", "m", "n");
-            f[3] = list(acts.toArray());
-            f[4] = list(new Object[]{"."});
-            f[8] = ".";
+            Object[] f = fields(orig, defFields);
+            f[actIdx] = list(acts.toArray());
+            f[labelIdx] = list(new Object[]{"."});
+            f[descIdx] = ".";
             d = defCtor.newInstance(f);
             DOT.put(orig, d);
             ORIG_OF_DOT.put(d, orig);
@@ -172,7 +199,7 @@ final class KeySwap {
     }
 
     private static Object dotAction(Object a) throws Throwable {
-        Object[] f = fields(a, "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r");
+        Object[] f = fields(a, actFields);
         List<Object> keys = new ArrayList<>();
         for (Object k : (Iterable<?>) f[1]) {
             if (pvaCtor == null) {
