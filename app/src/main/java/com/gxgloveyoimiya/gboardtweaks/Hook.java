@@ -82,6 +82,34 @@ public class Hook implements IXposedHookLoadPackage {
             XposedBridge.log(t);
         }
         try {
+            BlindMode.setup(cl);
+        } catch (Throwable t) {
+            Status.fail("blind", "init_failed|" + t.getClass().getSimpleName());
+            XposedBridge.log(TAG + ": 盲打模式初始化失败");
+            XposedBridge.log(t);
+        }
+        try {
+            KeyboardHeight.setup(cl);   // 要在 BlindMode 之后，共用它找到的字段
+        } catch (Throwable t) {
+            Status.fail("kb_height", "init_failed|" + t.getClass().getSimpleName());
+            XposedBridge.log(TAG + ": 键盘高度初始化失败");
+            XposedBridge.log(t);
+        }
+        try {
+            NineKeyDigits.setup(cl);
+        } catch (Throwable t) {
+            Status.fail("nine_digits", "init_failed|" + t.getClass().getSimpleName());
+            XposedBridge.log(TAG + ": 九键数字位置初始化失败");
+            XposedBridge.log(t);
+        }
+        try {
+            SettingsEntry.setup(cl);
+        } catch (Throwable t) {
+            Status.fail("gboard_entry", "init_failed|" + t.getClass().getSimpleName());
+            XposedBridge.log(TAG + ": Gboard 设置入口初始化失败");
+            XposedBridge.log(t);
+        }
+        try {
             JapaneseHalfWidth.setup(cl);
         } catch (Throwable t) {
             Status.fail("ja_halfwidth", "init_failed|" + t.getClass().getSimpleName());

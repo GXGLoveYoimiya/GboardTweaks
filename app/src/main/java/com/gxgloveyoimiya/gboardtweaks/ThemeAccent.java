@@ -1,12 +1,10 @@
 package com.gxgloveyoimiya.gboardtweaks;
 
 import android.content.Context;
-import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
-import android.graphics.drawable.Drawable;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
@@ -37,8 +35,6 @@ import java.util.zip.ZipFile;
  *   image：从当前自定义主题的背景图里提取主色
  *   custom：用户在模块里选的颜色
  *
- * 另外在 Gboard 设置首页"主题"下面插入一项"自定义主题强调色"，点击打开模块的取色页面。
- *
  * 混淆名（Gboard 18.6.3）：rko = 样式工具类（static j(List,Set) 解析变量；static b(int) 生成颜色值），
  * rma = 变量定义（c 位标记、d 名字、e 值）。
  */
@@ -62,12 +58,6 @@ final class ThemeAccent {
         } catch (Throwable t) {
             XposedBridge.log(t);
             Status.fail("accent_color", "init_failed|" + t.getClass().getSimpleName());
-        }
-        try {
-            hookSettingsEntry(cl);
-        } catch (Throwable t) {
-            XposedBridge.log(t);
-            Status.fail("accent_entry", "init_failed|" + t.getClass().getSimpleName());
         }
     }
 
@@ -348,92 +338,4 @@ final class ThemeAccent {
     }
 
     // ---------------------------------------------------------------- Gboard 设置入口
-
-    private static void hookSettingsEntry(ClassLoader cl) {
-        final Class<?> group = XposedHelpers.findClassIfExists("androidx.preference.PreferenceGroup", cl);
-        final Class<?> pref = XposedHelpers.findClassIfExists("androidx.preference.Preference", cl);
-        if (group == null || pref == null) {
-            XposedBridge.log(TAG + ": 设置入口：Preference 类未找到");
-            Status.fail("accent_entry", "pref_class_not_found");
-            return;
-        }
-        Method add = null;
-        for (Method m : group.getDeclaredMethods()) {
-            Class<?>[] p = m.getParameterTypes();
-            if (m.getName().equals("an") && p.length == 1 && p[0] == pref) add = m;
-        }
-        if (add == null) {
-            XposedBridge.log(TAG + ": 设置入口：方法未找到");
-            Status.fail("accent_entry", "pref_add_method_not_found");
-            return;
-        }
-        Status.ok("accent_entry", "");
-        final Method addF = add;
-        XposedBridge.hookMethod(add, new XC_MethodHook() {
-            @Override
-            protected void afterHookedMethod(MethodHookParam param) {
-                try {
-                    Object p = param.args[0];
-                    if (p == null || !"settings_header_theme".equals(XposedHelpers.getObjectField(p, "r"))) return;
-                    if (!Prefs.on(Prefs.ACCENT_ENTRY)) return;
-                    Context ctx = (Context) XposedHelpers.getObjectField(p, "j");
-                    Object entry = pref.getConstructor(Context.class).newInstance(ctx);
-                    XposedHelpers.callMethod(entry, "P", "gboardtweaks_accent");
-                    XposedHelpers.callMethod(entry, "V", (CharSequence) L10n.pick(
-                            ctx, "Theme accent color", "主题强调色", "主題強調色", "テーマのアクセントカラー"));
-                    XposedHelpers.callMethod(entry, "n", (CharSequence) summary(ctx));
-                    Drawable icon = icon(p);
-                    if (icon != null) XposedHelpers.callMethod(entry, "N", icon);
-                    Intent it = new Intent().setClassName(Prefs.PKG, Prefs.PKG + ".AccentActivity")
-                            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    XposedHelpers.setObjectField(entry, "s", it);
-                    addF.invoke(param.thisObject, entry);   // 紧跟在"主题"后面
-                } catch (Throwable t) {
-                    XposedBridge.log(t);
-                }
-            }
-        });
-    }
-
-    private static String toneName(Context ctx, int tone) {
-        switch (Math.max(0, Math.min(2, tone))) {
-            case 0: return L10n.pick(ctx, "Light", "浅色", "淺色", "明るい");
-            case 1: return L10n.pick(ctx, "Medium", "中间色", "中間色", "標準");
-            default: return L10n.pick(ctx, "Dark", "深色", "深色", "濃い");
-        }
-    }
-
-    private static String summary(Context ctx) {
-        switch (Prefs.str(Prefs.ACCENT_MODE, Prefs.MODE_OFF)) {
-            case Prefs.MODE_WALLPAPER:
-                return L10n.pick(ctx, "System", "跟随系统", "跟隨系統", "システム")
-                        + " · " + toneName(ctx, Prefs.tone());
-            case Prefs.MODE_IMAGE:
-                return L10n.pick(ctx, "Theme image", "主题图片", "主題圖片", "テーマ画像")
-                        + " · " + toneName(ctx, Prefs.tone());
-            case Prefs.MODE_CUSTOM:
-                return String.format("%s #%06X",
-                        L10n.pick(ctx, "Custom", "自定义", "自訂", "カスタム"),
-                        Prefs.color() & 0xFFFFFF);
-            default:
-                return L10n.pick(ctx, "Gboard default", "Gboard 默认", "Gboard 預設", "Gboard 標準");
-        }
-    }
-
-    /** 借用"主题"那一项的图标，保持对齐 */
-    private static Drawable icon(Object pref) {
-        try {
-            for (Method m : pref.getClass().getMethods()) {
-                if (m.getParameterTypes().length == 0 && m.getReturnType() == Drawable.class) {
-                    Object d = m.invoke(pref);
-                    if (d instanceof Drawable) {
-                        Drawable.ConstantState cs = ((Drawable) d).getConstantState();
-                        return cs != null ? cs.newDrawable().mutate() : (Drawable) d;
-                    }
-                }
-            }
-        } catch (Throwable ignored) {
-        }
-        return null;
-    }
 }

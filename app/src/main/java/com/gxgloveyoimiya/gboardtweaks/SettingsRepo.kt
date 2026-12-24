@@ -32,7 +32,6 @@ class SettingsRepo private constructor(
             val oldFlick = (all["flick_hints"] as? Boolean) ?: true
             val oldJaHalf = (all["ja_halfwidth"] as? Boolean) ?: true
             val oldClip = (all["clip_enhance"] as? Boolean) ?: true
-            val oldAccentEntry = (all["accent_entry"] as? Boolean) ?: true
 
             editor.putBoolean(Prefs.SIMP_CAPS_FILTER, oldFilter)
             editor.putBoolean(Prefs.SIMP_CAPS_COMMIT, oldFilter)
@@ -50,7 +49,6 @@ class SettingsRepo private constructor(
             editor.putBoolean(Prefs.JA_FLICK_ALPHA, oldFlick)
             editor.putBoolean(Prefs.JA_HALF, oldJaHalf)
             editor.putBoolean(Prefs.CLIP, oldClip)
-            editor.putBoolean(Prefs.ACCENT_ENTRY, oldAccentEntry)
 
             editor.remove("caps_filter")
             editor.remove("caps_digits")

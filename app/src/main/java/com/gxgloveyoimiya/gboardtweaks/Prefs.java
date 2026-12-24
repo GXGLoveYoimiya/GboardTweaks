@@ -27,12 +27,23 @@ final class Prefs {
     static final String JA_FLICK_KANA = "ja_flick_kana";
     static final String JA_FLICK_ALPHA = "ja_flick_alpha";
 
+    // 盲打模式：按键分四类，各自留空（见 BlindMode）
+    static final String BLIND_LETTERS = "blind_letters";
+    static final String BLIND_DIGITS = "blind_digits";
+    static final String BLIND_SYMBOLS = "blind_symbols";
+    static final String BLIND_OTHERS = "blind_others";
+
+    /** 所有键盘补到同一个高度（见 KeyboardHeight） */
+    static final String KB_HEIGHT = "kb_height";
+
     // 简繁拼音 · 时间、标点、算式
     static final String SIMP_TIME = "simp_time";
     static final String TRAD_TIME = "trad_time";
     static final String SIMP_HALFPUNCT = "simp_halfpunct";
     static final String TRAD_HALFPUNCT = "trad_halfpunct";
     static final String SIMP_CALC = "simp_calc";
+    /** 中文九键的角标数字移到主文字下方（见 NineKeyDigits） */
+    static final String SIMP_NINE_DIGITS = "simp_nine_digits";
     static final String TRAD_CALC = "trad_calc";
 
     // 剪贴板
@@ -40,6 +51,18 @@ final class Prefs {
     static final String CLIP_HOURS = "clip_hours";
     static final String CLIP_MAX = "clip_max";
     static final String CLIP_PASTE_TOP = "clip_paste_top";
+    /** 图片（复制的图、截图，照片默认也算）单独设上限；没设过数值时沿用上面两项 */
+    static final String CLIP_IMG = "clip_img";
+    static final String CLIP_IMG_HOURS = "clip_img_hours";
+    static final String CLIP_IMG_MAX = "clip_img_max";
+    /** 刚拍的照片放进剪贴板（见 ClipImages） */
+    static final String CLIP_PHOTO = "clip_photo";
+    /** 照片再单独设上限；没设过数值时沿用图片的 */
+    static final String CLIP_PHOTO_LIMIT = "clip_photo_limit";
+    static final String CLIP_PHOTO_HOURS = "clip_photo_hours";
+    static final String CLIP_PHOTO_MAX = "clip_photo_max";
+    /** 识别 Gboard 认不出的截图目录 */
+    static final String CLIP_SHOTS = "clip_shots";
     static final int DEFAULT_CLIP_HOURS = 24 * 7;
     static final int DEFAULT_CLIP_MAX = 50;
 
@@ -47,7 +70,9 @@ final class Prefs {
     static final String ACCENT_MODE = "accent_mode";
     static final String ACCENT_COLOR = "accent_color";
     static final String ACCENT_TONE = "accent_tone";
-    static final String ACCENT_ENTRY = "accent_entry";
+
+    /** 在 Gboard 设置首页显示打开本模块的入口 */
+    static final String GBOARD_ENTRY = "gboard_entry";
 
     static final String MODE_OFF = "off";
     static final String MODE_WALLPAPER = "wallpaper";
@@ -69,6 +94,18 @@ final class Prefs {
             if (xsp.hasFileChanged()) xsp.reload();
         }
         return xsp;
+    }
+
+    /**
+     * 设置是否真的读到了。更新模块时 Gboard 若恰好在旧安装包已删的间隙启动，整个进程都读不到设置，
+     * 这时 on() 一律返回 false，不能当成“用户关掉了”。
+     */
+    static boolean known() {
+        try {
+            return !get().getAll().isEmpty();
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     static boolean on(String key) {

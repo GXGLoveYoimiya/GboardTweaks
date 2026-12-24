@@ -22,14 +22,14 @@
     <string name="main_footer_note">Enable this module in LSPosed and select Gboard in its scope.</string>
 
     <!-- Sub pages -->
-    <string name="sub_simp_pinyin">Simplified Pinyin</string>
-    <string name="sub_trad_pinyin">Traditional Pinyin</string>
+    <string name="sub_simp_pinyin">Simplified Chinese</string>
+    <string name="sub_trad_pinyin">Traditional Chinese</string>
     <string name="sub_japanese">Japanese</string>
     <string name="sub_clipboard">Clipboard</string>
 
     <!-- Pinyin settings -->
-    <string name="sub_simp_pinyin_header">Simplified Chinese · Pinyin QWERTY</string>
-    <string name="sub_trad_pinyin_header">Traditional Chinese · Pinyin</string>
+    <string name="sub_simp_pinyin_header">Pinyin QWERTY</string>
+    <string name="sub_trad_pinyin_header">Pinyin</string>
     <string name="sub_py_caps_filter_title">Only show what you typed when uppercase</string>
     <string name="sub_py_caps_filter_sub">When typing uppercase letters, show only what you typed without English suggestions. Space or tapping commits raw text</string>
     <string name="sub_py_caps_commit_title">Commit raw text on punctuation or Enter</string>
@@ -45,6 +45,8 @@
     <string name="sub_py_dot_sub">Right after typing a digit, the bottom-right 「。」 key switches to 「.」 for decimals like 3.14. Reverts on other keys or delete</string>
     <string name="sub_py_calc_title">Calculate expressions</string>
     <string name="sub_py_calc_sub">Type 12*3.5+8= to see the result in suggestions; tap to append after =</string>
+    <string name="sub_py_nine_title">Move 9-key digits below letters</string>
+    <string name="sub_py_nine_sub">On the 9-key Pinyin and Stroke keyboards, small digits appear centered below the letters instead of in the top-right corner. On the space bar, 0 appears to the right of the text</string>
     <string name="sub_py_caps_note">The first four options only apply when uppercase letters are typed; all-lowercase Pinyin works as usual.</string>
 
     <!-- Japanese settings -->
@@ -82,6 +84,17 @@
     <string name="clip_max_dialog_title">Custom item limit</string>
     <string name="clip_max_dialog_label">Count (1–9999)</string>
     <string name="clip_note">Pinned items never expire.</string>
+    <string name="clip_group_images">Images</string>
+    <string name="clip_img_title">Separate limits for images</string>
+    <string name="clip_img_sub">Copied images and screenshots are counted separately from text, with their own retention time and item limit</string>
+    <string name="clip_shots_title">Recognize more screenshot folders</string>
+    <string name="clip_shots_sub">Gboard only recognizes folders named \"Screenshots\". Turn on to also save screenshots from folders with other names, such as Chinese ones</string>
+    <string name="clip_group_photos">Photos</string>
+    <string name="clip_photo_title">Save new photos to the clipboard</string>
+    <string name="clip_photo_sub">Photos you take with the camera also appear in the clipboard</string>
+    <string name="clip_photo_limit_title">Separate limits for photos</string>
+    <string name="clip_photo_limit_sub">When off, photos share the limits with screenshots</string>
+    <string name="clip_images_note">Gboard needs permission to access all photos. Screenshots and photos are not copied: removing one from the clipboard does not delete it from the gallery. Separate limits require \"Keep longer &amp; save more\".</string>
 
     <!-- Theme accent -->
     <string name="accent_title">Theme accent color</string>
@@ -105,9 +118,6 @@
     <string name="accent_image_fallback_note">If unavailable, the keyboard will fall back to system color</string>
     <string name="accent_section_pick">Pick a color</string>
     <string name="accent_hex_label">Hex</string>
-    <string name="accent_section_entry">Entry</string>
-    <string name="accent_entry_title">Show entry in Gboard settings</string>
-    <string name="accent_entry_sub">Added below \"Theme\" in Gboard settings; restart Gboard to show</string>
     <string name="accent_apply">Apply</string>
     <string name="accent_summary_wallpaper">System · %1$s</string>
     <string name="accent_summary_image">Theme image · %1$s</string>
@@ -134,18 +144,19 @@
     <string name="status_name_clip_retention">Clipboard: Retention time</string>
     <string name="status_name_clip_count">Clipboard: Item limit</string>
     <string name="status_name_clip_cleanup">Clipboard: Expiration cleanup</string>
+    <string name="status_name_clip_images">Clipboard: Photos and screenshots</string>
     <string name="status_name_accent_color">Theme: Accent color</string>
-    <string name="status_name_accent_entry">Theme: Gboard settings entry</string>
     <string name="status_name_ja_flick">Japanese: 12-key flick hints</string>
     <string name="status_name_ja_halfwidth">Japanese: Half-width letters &amp; digits</string>
     <string name="status_name_py_time">Pinyin: Time &amp; date on shijian / riqi</string>
     <string name="status_name_py_dot">Pinyin: 「。」 to 「.」 after digits</string>
     <string name="status_name_py_calc">Pinyin: Calculate expressions</string>
+    <string name="status_name_nine_digits">9-key: Digits below letters</string>
     <string name="status_name_py_caps_filter">Pinyin: Only show what you typed when uppercase</string>
     <string name="status_name_py_preview_nospace">Pinyin: Remove spaces in preview</string>
     <string name="status_name_py_caps_commit">Pinyin: Commit raw text on punctuation/Enter</string>
     <string name="status_name_py_caps_digits">Pinyin: Keep digits in composing</string>
-    <string name="status_name_py_trad">Traditional Pinyin</string>
+    <string name="status_name_py_trad">Traditional Chinese: Pinyin</string>
 
     <!-- Status item details -->
     <string name="status_detail_class_not_found">Class not found</string>
@@ -204,6 +215,8 @@
     <string name="pref_floating_nav_summary">Show the bottom bar as a floating capsule</string>
     <string name="pref_nav_blur">Blur</string>
     <string name="pref_nav_blur_summary">Blur the content behind the floating bar (Android 13+)</string>
+    <string name="gboard_entry_title">Show entry in Gboard settings</string>
+    <string name="gboard_entry_sub">Adds an item above \"About\" in Gboard settings that opens this app. Reopen Gboard settings to see the change</string>
     <string name="settings_section_general">General</string>
     <string name="settings_section_update">Updates</string>
     <string name="settings_section_about">About</string>
@@ -228,4 +241,19 @@
     <string name="settings_donate">Donate</string>
     <string name="settings_license">License</string>
     <string name="settings_license_gpl3" translatable="false">GPL-3.0</string>
+    <string name="kb_height_title">Match keyboard heights</string>
+    <string name="kb_height_sub">All keyboards in every language are raised to the height of the tallest one you use, so the height no longer changes when you switch</string>
+    <string name="blind_title">Blind typing</string>
+    <string name="blind_sub">Hide labels and icons on the keys you choose</string>
+    <string name="blind_section">Keys to hide</string>
+    <string name="blind_letters_title">Hide letter and kana keys</string>
+    <string name="blind_letters_sub">Includes Zhuyin and Cangjie keys, and the small characters in their corners</string>
+    <string name="blind_digits_title">Hide number keys</string>
+    <string name="blind_digits_sub">The number row on the main keyboard</string>
+    <string name="blind_symbols_title">Hide symbol keys</string>
+    <string name="blind_symbols_sub">Commas, periods, and other punctuation on the main keyboard</string>
+    <string name="blind_others_title">Hide other keys</string>
+    <string name="blind_others_sub">Space, Enter, Delete, Shift, keyboard switching, and similar keys</string>
+    <string name="blind_note">The toolbar, and the numbers and symbols on the number and symbol pages, always stay visible. Handwriting keyboards are not affected.</string>
+    <string name="status_name_blind">Blind typing</string>
 </resources>

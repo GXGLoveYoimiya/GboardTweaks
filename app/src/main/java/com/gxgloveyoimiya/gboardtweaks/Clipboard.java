@@ -1,14 +1,23 @@
 package com.gxgloveyoimiya.gboardtweaks;
 
 import android.content.Context;
+import android.database.Cursor;
+import android.database.MatrixCursor;
+import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
+import java.io.File;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -25,12 +34,16 @@ import java.util.concurrent.atomic.AtomicInteger;
  *  - 两条列表路径都换成自己的实现：忽略水位线，未固定条目按用户设置的条数显示，固定条目最多 500；
  *  - fok.g 换成自己的清理：按保留时长和条数删除未固定条目；固定条目超过 500 才删最老的。
  *
+ * 上限分三组：全部（默认）、图片、照片。图片和照片各有开关，开了才从上一级分出来单独计数，见 Limits。
+ *
  * 列表结构和原版一致：[头a] 未固定... [头b] 固定... [头c] 其他...（z=false 时不带头）
  * 条目 fmy：d = _id，e = 时间(Instant)，e() = 类型位（1 固定，2 其他）。
  */
 final class Clipboard {
     private static final String TAG = "GboardTweaks";
     static final int MAX_PINNED = 500;
+    private static final long FOREVER = Long.MAX_VALUE / 4;
+    private static Boolean marked;      // 已写入的标记状态，避免每次都碰文件
 
     private static Method query;        // fof.j(Context, String, String[], String) -> List<fmy>
     private static Method delete;       // fof.h(Context, List<Long>)
@@ -38,6 +51,7 @@ final class Clipboard {
     private static Method immutable;    // whe.o(Collection) -> ImmutableList
     private static Field itemId, itemTime;
     private static Method itemType;
+    private static Method itemUri;      // 条目的图片地址，文字条目为空
     private static Object headA, headB, headC;
 
     private Clipboard() {
@@ -104,6 +118,8 @@ final class Clipboard {
         itemId = fmy.getDeclaredField("d");
         itemTime = fmy.getDeclaredField("e");
         itemType = fmy.getDeclaredMethod("e");
+        itemUri = fmy.getDeclaredMethod("j");
+        if (itemUri.getReturnType() != String.class) throw new NoSuchMethodException(n[2] + ".j");
         Field fa = fmy.getDeclaredField("a");
         Field fb = fmy.getDeclaredField("b");
         Field fc = fmy.getDeclaredField("c");
@@ -119,7 +135,7 @@ final class Clipboard {
         hCtx = n[6];
         hCount = n[7];
         kbCtx = n[10];
-        for (Method m : new Method[]{query, delete, primaryTs, immutable, itemType}) m.setAccessible(true);
+        for (Method m : new Method[]{query, delete, primaryTs, immutable, itemType, itemUri}) m.setAccessible(true);
         itemId.setAccessible(true);
         itemTime.setAccessible(true);
 
@@ -127,14 +143,16 @@ final class Clipboard {
         XposedBridge.hookMethod(retention, new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam p) {
-                if (Prefs.on(Prefs.CLIP)) p.setResult(retentionMs());
+                Context ctx = (Context) p.args[0];
+                if (!enabled(ctx)) return;
+                p.setResult(Prefs.known() ? longestMs() : FOREVER);
             }
         });
         // 2) 新列表路径
         XposedBridge.hookMethod(build, new XC_MethodHook() {
             @Override
             protected void beforeHookedMethod(MethodHookParam p) {
-                if (!Prefs.on(Prefs.CLIP)) return;
+                if (!enabled((Context) p.args[0])) return;
                 try {
                     p.setResult(immutable.invoke(null, buildList((Context) p.args[0], (Boolean) p.args[1])));
                 } catch (Throwable t) {
@@ -148,10 +166,9 @@ final class Clipboard {
             XposedHelpers.findAndHookMethod(fnb, "call", new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam p) {
-                    if (!Prefs.on(Prefs.CLIP)) return;
                     try {
                         Context ctx = contextOf(p.thisObject);
-                        if (ctx != null) p.setResult(new ArrayList<>(buildList(ctx, true)));
+                        if (ctx != null && enabled(ctx)) p.setResult(new ArrayList<>(buildList(ctx, true)));
                     } catch (Throwable t) {
                         XposedBridge.log(t);
                     }
@@ -169,14 +186,14 @@ final class Clipboard {
             XposedBridge.hookMethod(cleanup, new XC_MethodHook() {
                 @Override
                 protected void beforeHookedMethod(MethodHookParam p) {
-                    if (!Prefs.on(Prefs.CLIP)) return;
                     try {
                         Object c = XposedHelpers.getObjectField(p.thisObject, hCtx);
-                        if (!(c instanceof Context)) return;
+                        if (!(c instanceof Context) || !enabled((Context) c)) return;
+                        p.setResult(null);              // 先拦下原版清理：下面出错也不能让它按 1 小时删
+                        if (!Prefs.known()) return;     // 读不到设置，这次什么都不删
                         int left = cleanup((Context) c);
                         Object g = XposedHelpers.getObjectField(p.thisObject, hCount);
                         if (g instanceof AtomicInteger) ((AtomicInteger) g).set(left);
-                        p.setResult(null);
                     } catch (Throwable t) {
                         XposedBridge.log(t);
                     }
@@ -226,6 +243,7 @@ final class Clipboard {
                 XposedBridge.log(t);
             }
         }
+        setupImages(fof, fok, fmy, uriOf);
         Status.check("clip_paste_top", pasteBump, pasteBump ? "" : "paste_method_not_found");
         Status.check("clip_retention", true, "");
         Status.check("clip_count", oldPath, oldPath ? "" : "old_list_path_not_found");
@@ -234,16 +252,158 @@ final class Clipboard {
         return true;
     }
 
-    // ---------------------------------------------------------------- 设置
+    // ---------------------------------------------------------------- 照片与截图
 
-    /** 保留小时数，<= 0 表示永久 */
-    static long retentionMs() {
-        int h = Prefs.integer(Prefs.CLIP_HOURS, Prefs.DEFAULT_CLIP_HOURS);
-        return h <= 0 ? Long.MAX_VALUE / 4 : h * 3600000L;
+    /** 照片和其他目录的截图：数据处理类一创建就开始监听相册，放入时走 Gboard 自己放截图的方法 */
+    private static void setupImages(Class<?> fof, Class<?> fok, Class<?> fmy, final Method uriOf) {
+        Method from = null, add = null;
+        for (Method m : fof.getDeclaredMethods()) {     // fof.e(Context, Cursor) -> fmy
+            Class<?>[] p = m.getParameterTypes();
+            if (Modifier.isStatic(m.getModifiers()) && m.getReturnType() == fmy && p.length == 2
+                    && p[0] == Context.class && p[1] == Cursor.class) from = m;
+        }
+        for (Method m : fok.getDeclaredMethods()) {     // fok.h(fmy)，18.8.4 里是 fsn.j(frb)
+            Class<?>[] p = m.getParameterTypes();
+            if (!Modifier.isStatic(m.getModifiers()) && m.getReturnType() == void.class && p.length == 1 && p[0] == fmy) add = m;
+        }
+        if (from == null || add == null || uriOf == null) {
+            Status.fail("clip_images", from == null ? "item_builder_not_found" : add == null ? "add_method_not_found" : "uri_method_not_found");
+            return;
+        }
+        final Method fromCursor = from, addItem = add;
+        fromCursor.setAccessible(true);
+        addItem.setAccessible(true);
+        uriOf.setAccessible(true);
+        XposedBridge.hookAllConstructors(fok, new XC_MethodHook() {
+            @Override
+            protected void afterHookedMethod(MethodHookParam p) {
+                handler = p.thisObject;
+                startImages(fromCursor, addItem, uriOf, 0);
+            }
+        });
+        Status.ok("clip_images", "");
     }
 
-    static int maxUnpinned() {
-        return Math.max(1, Prefs.integer(Prefs.CLIP_MAX, Prefs.DEFAULT_CLIP_MAX));
+    private static volatile Object handler;     // 当前的数据处理对象
+
+    /** 数据处理对象的 Context 在构造之后才赋值，等到有了再开始 */
+    private static void startImages(Method fromCursor, Method addItem, Method uriOf, int tries) {
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            try {
+                Object c = XposedHelpers.getObjectField(handler, hCtx);
+                if (!(c instanceof Context)) {
+                    if (tries < 20) startImages(fromCursor, addItem, uriOf, tries + 1);
+                    return;
+                }
+                ClipImages.start((Context) c, new ClipImages.Sink() {
+                    @Override
+                    public void add(Uri uri, long time) throws Throwable {
+                        Object h = handler;
+                        Object ctx = XposedHelpers.getObjectField(h, hCtx);
+                        if (!(ctx instanceof Context)) return;
+                        MatrixCursor row = new MatrixCursor(new String[]{"_id", "text", "html_text", "timestamp",
+                                "item_type", "entity_type", "uri", "sensitive"});
+                        row.addRow(new Object[]{time, null, null, time, 0, 0, uri.toString(), 0});
+                        row.moveToFirst();
+                        Object item = fromCursor.invoke(null, ctx, row);
+                        if (item != null) addItem.invoke(h, item);
+                    }
+
+                    @Override
+                    public void remove(Context ctx, String uri) throws Throwable {
+                        ctx.getContentResolver().delete((Uri) uriOf.invoke(null, ctx, 2, -1L), "uri = ?", new String[]{uri});
+                    }
+
+                    @Override
+                    public Set<String> uris(Context ctx) throws Throwable {
+                        return Clipboard.uris(ctx);
+                    }
+                });
+            } catch (Throwable t) {
+                XposedBridge.log(t);
+            }
+        }, 3000);
+    }
+
+    // ---------------------------------------------------------------- 设置
+
+    /** 保留小时数换成毫秒，<= 0 表示永久 */
+    private static long ms(int hours) {
+        return hours <= 0 ? FOREVER : hours * 3600000L;
+    }
+
+    /** 各组里最长的保留时长 */
+    private static long longestMs() {
+        long a = 0;
+        for (long k : new Limits(null).keep) a = Math.max(a, k);
+        return a;
+    }
+
+    /** 未固定条目的上限，边数边判断；条目要按时间从新到旧传进来 */
+    private static final class Limits {
+        private static final int ALL = 0, IMAGE = 1, PHOTO = 2;
+        final long[] keep = new long[3];
+        private final int[] max = new int[3], used = new int[3];
+        private final boolean image = Prefs.on(Prefs.CLIP_IMG);
+        private final boolean photo = Prefs.on(Prefs.CLIP_PHOTO) && Prefs.on(Prefs.CLIP_PHOTO_LIMIT);
+        private final Map<String, ?> added;
+        private final long now = System.currentTimeMillis();
+
+        /** ctx 传 null 时只能看 keep */
+        Limits(Context ctx) {
+            int h = Prefs.integer(Prefs.CLIP_HOURS, Prefs.DEFAULT_CLIP_HOURS), m = Prefs.integer(Prefs.CLIP_MAX, Prefs.DEFAULT_CLIP_MAX);
+            set(ALL, h, m);
+            if (image) {
+                h = Prefs.integer(Prefs.CLIP_IMG_HOURS, h);
+                m = Prefs.integer(Prefs.CLIP_IMG_MAX, m);
+            }
+            set(IMAGE, h, m);
+            if (photo) {
+                h = Prefs.integer(Prefs.CLIP_PHOTO_HOURS, h);
+                m = Prefs.integer(Prefs.CLIP_PHOTO_MAX, m);
+            }
+            set(PHOTO, h, m);
+            added = photo && ctx != null ? ClipImages.added(ctx) : null;
+        }
+
+        private void set(int group, int hours, int count) {
+            keep[group] = ms(hours);
+            max[group] = Math.max(1, count);
+        }
+
+        private int group(Object item) throws Throwable {
+            if (!image && !photo) return ALL;
+            String uri = uri(item);
+            if (uri.isEmpty()) return ALL;
+            if (photo && ClipImages.isPhoto(added, uri)) return PHOTO;
+            return image ? IMAGE : ALL;
+        }
+
+        /** 这一条在不在上限以内；在就算进去 */
+        boolean take(Object item, long ts) throws Throwable {
+            int g = group(item);
+            if (ts < now - keep[g] || used[g] >= max[g]) return false;
+            used[g]++;
+            return true;
+        }
+    }
+
+    /**
+     * 剪贴板增强是否开启。读到设置时按设置，并在 Gboard 的数据目录留个标记；
+     * 读不到设置时看标记，免得误当成关闭、让原版清理删掉 1 小时前的记录。
+     */
+    private static synchronized boolean enabled(Context ctx) {
+        File mark = new File(ctx.getApplicationInfo().dataDir, "files/gboardtweaks_clip_on");
+        if (!Prefs.known()) return mark.exists();
+        boolean on = Prefs.on(Prefs.CLIP);
+        if (marked == null || marked != on) {
+            try {
+                if (on ? (mark.exists() || mark.createNewFile()) : (!mark.exists() || mark.delete())) marked = on;
+            } catch (java.io.IOException e) {
+                XposedBridge.log(e);
+            }
+        }
+        return on;
     }
 
     // ---------------------------------------------------------------- 列表与清理
@@ -257,14 +417,24 @@ final class Clipboard {
         return (Integer) itemType.invoke(item);
     }
 
+    private static String uri(Object item) throws Throwable {
+        Object u = itemUri.invoke(item);
+        return u == null ? "" : (String) u;
+    }
+
+    private static Set<String> uris(Context ctx) throws Throwable {
+        Set<String> out = new HashSet<>();
+        for (Object it : all(ctx)) out.add(uri(it));
+        return out;
+    }
+
     private static long time(Object item) throws Throwable {
         Object t = itemTime.get(item);
         return t == null ? 0 : (Long) t.getClass().getMethod("toEpochMilli").invoke(t);
     }
 
     private static List<Object> buildList(Context ctx, boolean headers) throws Throwable {
-        long minTs = System.currentTimeMillis() - retentionMs();
-        int max = maxUnpinned();
+        Limits limits = new Limits(ctx);
         long primary = (Long) primaryTs.invoke(null, ctx);
         List<Object> unpinned = new ArrayList<>(), pinned = new ArrayList<>(), other = new ArrayList<>();
         Object primaryItem = null;
@@ -276,7 +446,7 @@ final class Clipboard {
             } else if ((t & 2) != 0) {
                 other.add(it);
             } else {
-                if (ts >= minTs && unpinned.size() < max) unpinned.add(it);
+                if (limits.take(it, ts)) unpinned.add(it);
                 else if (ts == primary && primaryItem == null) primaryItem = it;
             }
         }
@@ -294,32 +464,48 @@ final class Clipboard {
 
     /** 按保留时长和条数删除未固定条目，固定条目超过 MAX_PINNED 删最老的；返回剩余条数 */
     private static int cleanup(Context ctx) throws Throwable {
-        long minTs = System.currentTimeMillis() - retentionMs();
-        int max = maxUnpinned();
+        Limits limits = new Limits(ctx);
         long primary = (Long) primaryTs.invoke(null, ctx);
         List<Long> del = new ArrayList<>();
-        int unpinned = 0, pinned = 0, total = 0;
+        Set<String> files = new HashSet<>();
+        int pinned = 0, total = 0;
         for (Object it : all(ctx)) {
             int t = type(it);
             long ts = time(it);
             long id = itemId.getLong(it);
             if ((t & 1) != 0) {
-                if (++pinned > MAX_PINNED) del.add(id);
-                else total++;
+                if (++pinned > MAX_PINNED) {
+                    del.add(id);
+                    files.add(uri(it));
+                } else {
+                    total++;
+                }
             } else if ((t & 2) == 0) {
-                boolean keep = ts == primary || (ts >= minTs && unpinned < max);
-                if (keep) {
-                    if (ts != primary) unpinned++;
+                if (ts == primary || limits.take(it, ts)) {
                     total++;
                 } else {
                     del.add(id);
+                    files.add(uri(it));
                 }
             } else {
                 total++;
             }
         }
-        if (!del.isEmpty()) delete.invoke(null, ctx, del);
+        if (!del.isEmpty()) {
+            delete.invoke(null, ctx, del);
+            files.removeAll(uris(ctx));     // 没删成功、或别的条目还在用的不动
+            for (String u : files) deleteFile(ctx, u);
+        }
         return total;
+    }
+
+    /** 复制的图片在 Gboard 目录里存了一份（files/clipboard_image/时间.扩展名），条目删掉后一起删；相册里的图不碰 */
+    private static void deleteFile(Context ctx, String uri) {
+        if (!uri.startsWith("content://" + ctx.getPackageName() + ".fileprovider/")) return;
+        String name = uri.substring(uri.lastIndexOf('/') + 1);
+        if (!name.matches("\\d+\\.[a-z]+")) return;
+        File f = new File(new File(ctx.getApplicationContext().getFilesDir(), "clipboard_image"), name);
+        if (f.exists() && !f.delete()) XposedBridge.log(TAG + ": 过期的剪贴板图片没有删掉");
     }
 
     private static Context contextOf(Object callable) {

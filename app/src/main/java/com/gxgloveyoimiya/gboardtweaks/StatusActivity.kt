@@ -94,9 +94,13 @@ private fun statusNameRes(id: String): Int? = when (id) {
     "clip_retention" -> R.string.status_name_clip_retention
     "clip_count" -> R.string.status_name_clip_count
     "clip_cleanup" -> R.string.status_name_clip_cleanup
+    "clip_images" -> R.string.status_name_clip_images
     "accent_color" -> R.string.status_name_accent_color
-    "accent_entry" -> R.string.status_name_accent_entry
+    "gboard_entry" -> R.string.gboard_entry_title
     "ja_flick" -> R.string.status_name_ja_flick
+    "kb_height" -> R.string.kb_height_title
+    "blind" -> R.string.status_name_blind
+    "nine_digits" -> R.string.status_name_nine_digits
     "ja_halfwidth" -> R.string.status_name_ja_halfwidth
     "py_time" -> R.string.status_name_py_time
     "py_dot" -> R.string.status_name_py_dot

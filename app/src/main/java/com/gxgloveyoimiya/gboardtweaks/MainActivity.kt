@@ -95,6 +95,7 @@ import top.yukonga.miuix.kmp.icon.extended.Contacts
 import top.yukonga.miuix.kmp.icon.extended.Copy
 import top.yukonga.miuix.kmp.icon.extended.Hide
 import top.yukonga.miuix.kmp.icon.extended.Home
+import top.yukonga.miuix.kmp.icon.extended.HorizontalSplit
 import top.yukonga.miuix.kmp.icon.extended.Info
 import top.yukonga.miuix.kmp.icon.extended.Favorites
 import top.yukonga.miuix.kmp.icon.extended.Layers
@@ -143,21 +144,25 @@ class MainActivity : LocalizedActivity() {
 /** 功能页的分类：标题、图标、进入哪个页面、算“已开启”用的开关。 */
 private enum class Category(val keys: List<String>) {
     SIMP(listOf(Prefs.SIMP_CAPS_FILTER, Prefs.SIMP_CAPS_COMMIT, Prefs.SIMP_CAPS_DIGITS, Prefs.SIMP_CAPS_PREVIEW,
-        Prefs.SIMP_TIME, Prefs.SIMP_HALFPUNCT, Prefs.SIMP_CALC)),
+        Prefs.SIMP_TIME, Prefs.SIMP_HALFPUNCT, Prefs.SIMP_CALC, Prefs.SIMP_NINE_DIGITS)),
     TRAD(listOf(Prefs.TRAD_CAPS_FILTER, Prefs.TRAD_CAPS_COMMIT, Prefs.TRAD_CAPS_DIGITS, Prefs.TRAD_CAPS_PREVIEW,
         Prefs.TRAD_TIME, Prefs.TRAD_HALFPUNCT, Prefs.TRAD_CALC)),
     JA(listOf(Prefs.JA_HALF, Prefs.JA_FLICK_KANA, Prefs.JA_FLICK_ALPHA)),
-    CLIP(listOf(Prefs.CLIP, Prefs.CLIP_PASTE_TOP)),
-    ACCENT(listOf(Prefs.ACCENT_ENTRY));
+    CLIP(listOf(Prefs.CLIP, Prefs.CLIP_PASTE_TOP, Prefs.CLIP_IMG, Prefs.CLIP_PHOTO, Prefs.CLIP_PHOTO_LIMIT, Prefs.CLIP_SHOTS)),
+    ACCENT(emptyList()),
+    BLIND(listOf(Prefs.BLIND_LETTERS, Prefs.BLIND_DIGITS, Prefs.BLIND_SYMBOLS, Prefs.BLIND_OTHERS));
 
-    /** 已开启的项数（强调色另算“取色方式不是关闭”这一项）。 */
-    fun enabled(repo: SettingsRepo): Int =
-        keys.count { repo.getBool(it) } + if (this == ACCENT && repo.getString(Prefs.ACCENT_MODE, Prefs.MODE_OFF) != Prefs.MODE_OFF) 1 else 0
+    /** 已开启的项数（强调色另算“取色方式不是关闭”）。 */
+    fun enabled(repo: SettingsRepo): Int = keys.count { repo.getBool(it) } + when (this) {
+        ACCENT -> if (repo.getString(Prefs.ACCENT_MODE, Prefs.MODE_OFF) != Prefs.MODE_OFF) 1 else 0
+        else -> 0
+    }
 
     fun total(): Int = keys.size + if (this == ACCENT) 1 else 0
 }
 
-private fun countEnabled(repo: SettingsRepo) = Category.entries.sumOf { it.enabled(repo) }
+private fun countEnabled(repo: SettingsRepo) =
+    Category.entries.sumOf { it.enabled(repo) } + if (repo.getBool(Prefs.KB_HEIGHT)) 1 else 0
 
 private fun appVersion(c: Context): Pair<String, Long> = try {
     val pi = c.packageManager.getPackageInfo(c.packageName, 0)
@@ -283,7 +288,7 @@ private fun App(repo: SettingsRepo) {
             when (page) {
                 0 -> HomePage(repo, enabledCount, go, bottom)
                 1 -> FeaturesPage(labels[1], repo, refreshKey, bottom)
-                else -> SettingsPage(labels[2], floating, { floating = it; ui.edit().putBoolean(MainActivity.KEY_FLOATING_NAV, it).apply() },
+                else -> SettingsPage(labels[2], repo, floating, { floating = it; ui.edit().putBoolean(MainActivity.KEY_FLOATING_NAV, it).apply() },
                     blur, { blur = it; ui.edit().putBoolean(MainActivity.KEY_NAV_BLUR, it).apply() }, bottom)
             }
         }
@@ -501,6 +506,15 @@ private fun FeaturesPage(title: String, repo: SettingsRepo, refreshKey: Int, bot
                         startAction = { TextIcon("あ") },
                         onClick = { open(SubPage.JAPANESE) },
                     )
+                    // 盲打模式：对所有语言的键盘生效
+                    ArrowPreference(
+                        title = stringResource(R.string.blind_title),
+                        summary = stringResource(R.string.blind_sub) + "\n" + count(Category.BLIND),
+                        startAction = { RowIcon(MiuixIcons.Regular.Hide) },
+                        onClick = { open(SubPage.BLIND) },
+                    )
+                    PrefSwitch(repo, Prefs.KB_HEIGHT, MiuixIcons.Regular.HorizontalSplit,
+                        stringResource(R.string.kb_height_title), stringResource(R.string.kb_height_sub))
                 }
             }
         }
@@ -551,6 +565,7 @@ private sealed interface UpdateState {
 @Composable
 private fun SettingsPage(
     title: String,
+    repo: SettingsRepo,
     floating: Boolean, setFloating: (Boolean) -> Unit,
     blur: Boolean, setBlur: (Boolean) -> Unit,
     bottom: Dp,
@@ -630,6 +645,8 @@ private fun SettingsPage(
                     checked = blur,
                     onCheckedChange = setBlur,
                 )
+                PrefSwitch(repo, Prefs.GBOARD_ENTRY, MiuixIcons.Regular.Link,
+                    stringResource(R.string.gboard_entry_title), stringResource(R.string.gboard_entry_sub))
             }
         }
 

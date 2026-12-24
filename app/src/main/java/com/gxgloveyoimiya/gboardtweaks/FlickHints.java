@@ -46,10 +46,27 @@ final class FlickHints {
     private FlickHints() {
     }
 
-    private static String DEF_ACTIONS, DEF_LABELS, ACT_TYPE, ACT_DATA, ACT_POPUP;
+    /** SoftKeyDef / ActionDef 的字段名（随 Gboard 版本变化），盲打模式也用 */
+    static String DEF_ACTIONS, DEF_LABELS, ACT_TYPE, ACT_DATA, ACT_POPUP;
+
+    /** 18.8 起 SoftKeyDef 构造参数从 10 个变为 20 个，字段整体改名（与 KeySwap 相同的判断） */
+    static synchronized void names(Class<?> skd) {
+        if (DEF_ACTIONS != null) return;
+        boolean isNew = false;
+        if (skd != null) {
+            for (java.lang.reflect.Constructor<?> c : skd.getDeclaredConstructors()) {
+                if (c.getParameterTypes().length == 20) isNew = true;
+            }
+        }
+        DEF_LABELS = isNew ? "g" : "i";
+        ACT_TYPE = isNew ? "c" : "e";
+        ACT_DATA = isNew ? "d" : "f";
+        ACT_POPUP = isNew ? "n" : "p";
+        DEF_ACTIONS = isNew ? "f" : "h";
+    }
 
     /** 字段存在，且类型是 type 或其子类 */
-    private static boolean hasField(Class<?> cls, String name, Class<?> type) {
+    static boolean hasField(Class<?> cls, String name, Class<?> type) {
         for (Class<?> c = cls; c != null; c = c.getSuperclass()) {
             try {
                 return type.isAssignableFrom(c.getDeclaredField(name).getType());
@@ -79,18 +96,7 @@ final class FlickHints {
         }
         Class<?> skd = XposedHelpers.findClassIfExists("com.google.android.libraries.inputmethod.metadata.SoftKeyDef", cl);
         Class<?> act = XposedHelpers.findClassIfExists("com.google.android.libraries.inputmethod.metadata.ActionDef", cl);
-        // 18.8 起 SoftKeyDef 构造参数从 10 个变为 20 个，字段整体改名（与 KeySwap 相同的判断）
-        boolean isNew = false;
-        if (skd != null) {
-            for (java.lang.reflect.Constructor<?> c : skd.getDeclaredConstructors()) {
-                if (c.getParameterTypes().length == 20) isNew = true;
-            }
-        }
-        DEF_ACTIONS = isNew ? "f" : "h";
-        DEF_LABELS = isNew ? "g" : "i";
-        ACT_TYPE = isNew ? "c" : "e";
-        ACT_DATA = isNew ? "d" : "f";
-        ACT_POPUP = isNew ? "n" : "p";
+        names(skd);
         String missing = null;
         if (!hasField(skv, "e")) missing = "SoftKeyView.e";
         else if (skd == null || !hasField(skd, DEF_ACTIONS, List.class)) missing = "SoftKeyDef." + DEF_ACTIONS;
@@ -111,6 +117,7 @@ final class FlickHints {
                 // 整键重画的键（英文 12 键的 ABC 等）：自己画中间字和四周，跳过 Gboard 自己的标签
                 if (!skv.isInstance(param.thisObject) || !Prefs.on(Prefs.JA_FLICK_ALPHA)) return;
                 try {
+                    if (BlindMode.blank((ViewGroup) param.thisObject)) return; // 盲打：键帽留空，不画提示
                     Info info = info((ViewGroup) param.thisObject);
                     if (info != null && info.center != null) {
                         draw((ViewGroup) param.thisObject, (Canvas) param.args[0], info);
@@ -130,6 +137,7 @@ final class FlickHints {
                 // 普通的键（假名键等）：Gboard 画完主字后，在四周补画小字
                 if (!skv.isInstance(param.thisObject) || !Prefs.on(Prefs.JA_FLICK_KANA)) return;
                 try {
+                    if (BlindMode.blank((ViewGroup) param.thisObject)) return;
                     Info info = info((ViewGroup) param.thisObject);
                     if (info != null && info.center == null && info.hints.length > 0) {
                         draw((ViewGroup) param.thisObject, (Canvas) param.args[0], info);
@@ -217,6 +225,7 @@ final class FlickHints {
             if (!(actions instanceof List)) return NONE;
             String[] r = new String[4];
             String tap = null;
+            boolean group = false;
             int n = 0;
             for (Object a : (List<?>) actions) {
                 Object type = XposedHelpers.getObjectField(a, ACT_TYPE);
@@ -230,6 +239,7 @@ final class FlickHints {
                     if (t != null) {
                         String[] parts = t.trim().split("\\s+");
                         if (parts.length > 0 && !parts[0].isEmpty()) tap = parts[0];
+                        group = parts.length > 1;
                     }
                     continue;
                 }
@@ -246,10 +256,13 @@ final class FlickHints {
                     n++;
                 }
             }
-            if (n < 2) return NONE;
+            // 点击标签是一组字的才是日文 12 键；中文九键、印地语等键盘也有划动动作，但标签只有一个（"ABC"），不画提示
+            if (n < 2 || !group) return NONE;
             // Gboard 显示的标签（SoftKeyDef 文字列表）不是点击字时（英文 12 键：显示 ABC 和小号 2，点击是 A），整键重画
             String center = null;
             Object labels = XposedHelpers.getObjectField(def, DEF_LABELS);
+            // Godan 键盘的字母键：没有文字标签，键帽是图片，图片里已经画了划向小字，再画会重影
+            if (label(labels) == null && tap != null && tap.length() == 1 && tap.charAt(0) >= 'A' && tap.charAt(0) <= 'Z') return NONE;
             if (tap != null && tap.codePointCount(0, tap.length()) <= 3 && labels instanceof List && ((List<?>) labels).size() == 1) {
                 Object l0 = ((List<?>) labels).get(0);
                 if (l0 instanceof CharSequence && !tap.equals(l0.toString().trim())) center = tap;
@@ -261,7 +274,7 @@ final class FlickHints {
     }
 
     /** 弹出标签列表 -> 第一个非空标签 */
-    private static String label(Object labels) {
+    static String label(Object labels) {
         if (!(labels instanceof List)) return null;
         for (Object o : (List<?>) labels) {
             if (o instanceof CharSequence && ((CharSequence) o).length() > 0) return o.toString();
@@ -270,7 +283,7 @@ final class FlickHints {
     }
 
     /** 动作的按键数据列表 -> 第一个按键的文字 */
-    private static String text(Object keyDataList) {
+    static String text(Object keyDataList) {
         if (!(keyDataList instanceof List) || ((List<?>) keyDataList).isEmpty()) return null;
         Object kd = ((List<?>) keyDataList).get(0);
         try {

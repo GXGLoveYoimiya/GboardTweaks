@@ -52,7 +52,6 @@ import top.yukonga.miuix.kmp.basic.SmallTitle
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextField
 import top.yukonga.miuix.kmp.icon.MiuixIcons
-import top.yukonga.miuix.kmp.icon.extended.Link
 import top.yukonga.miuix.kmp.icon.extended.Theme
 import top.yukonga.miuix.kmp.preference.OverlayDropdownPreference
 import top.yukonga.miuix.kmp.theme.MiuixTheme
@@ -239,14 +238,6 @@ private fun AccentScreen(repo: SettingsRepo, onBack: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-            }
-        }
-
-        item {
-            SmallTitle(stringResource(R.string.accent_section_entry))
-            Group {
-                PrefSwitch(repo, Prefs.ACCENT_ENTRY, MiuixIcons.Regular.Link,
-                    stringResource(R.string.accent_entry_title), stringResource(R.string.accent_entry_sub))
             }
         }
     }

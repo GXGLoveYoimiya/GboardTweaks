@@ -26,8 +26,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Gboard 设置里的入口用这个打开（见 SettingsEntry） -->
+            <intent-filter>
+                <action android:name="com.gxgloveyoimiya.gboardtweaks.OPEN" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
-        <activity android:name=".AccentActivity" android:exported="true" android:label="@string/accent_title" />
+        <activity android:name=".AccentActivity" android:exported="false" android:label="@string/accent_title" />
         <activity android:name=".StatusActivity" android:exported="false" android:label="@string/status_title" />
         <activity android:name=".SubPageActivity" android:exported="false" />
     </application>

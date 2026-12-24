@@ -21,14 +21,14 @@
     <string name="main_footer_note">需在 LSPosed 啟用本模組，並在作用域勾選 Gboard。</string>
 
     <!-- Sub pages -->
-    <string name="sub_simp_pinyin">簡體拼音</string>
-    <string name="sub_trad_pinyin">繁體拼音</string>
+    <string name="sub_simp_pinyin">簡體中文</string>
+    <string name="sub_trad_pinyin">繁體中文</string>
     <string name="sub_japanese">日語</string>
     <string name="sub_clipboard">剪貼簿</string>
 
     <!-- Pinyin settings -->
-    <string name="sub_simp_pinyin_header">簡體中文 · 拼音 26 鍵</string>
-    <string name="sub_trad_pinyin_header">繁體中文 · 拼音</string>
+    <string name="sub_simp_pinyin_header">拼音 26 鍵</string>
+    <string name="sub_trad_pinyin_header">拼音</string>
     <string name="sub_py_caps_filter_title">大寫時只出原文</string>
     <string name="sub_py_caps_filter_sub">輸入內容含大寫字母時，候選字列只顯示你打的原文，不出英文聯想。按空白鍵或點候選字都直接送出原文</string>
     <string name="sub_py_caps_commit_title">按符號、Enter 直接送出原文</string>
@@ -44,6 +44,8 @@
     <string name="sub_py_dot_sub">剛打完數字時，右下角的「。」會變成「.」，打 3.14 這種小數更順手。按別的鍵或刪除後變回「。」</string>
     <string name="sub_py_calc_title">算式直接出結果</string>
     <string name="sub_py_calc_sub">打 12*3.5+8= 後候選字列會出現結果，點一下就接在 = 後面</string>
+    <string name="sub_py_nine_title">九鍵數字移到字母下方</string>
+    <string name="sub_py_nine_sub">九鍵拼音和筆畫鍵盤上，小數字從按鍵右上角改到文字正下方，空白鍵的 0 放在文字右邊</string>
     <string name="sub_py_caps_note">前四項只在打了大寫字母時有效，全小寫的拼音照常。</string>
 
     <!-- Japanese settings -->
@@ -79,6 +81,17 @@
     <string name="clip_max_dialog_title">自訂筆數</string>
     <string name="clip_max_dialog_label">筆數（1–9999）</string>
     <string name="clip_note">釘選的項目不會過期。</string>
+    <string name="clip_group_images">圖片</string>
+    <string name="clip_img_title">圖片單獨設定上限</string>
+    <string name="clip_img_sub">複製的圖片和螢幕截圖不再與文字一起計數，單獨設定保留時間和筆數</string>
+    <string name="clip_shots_title">辨識更多截圖資料夾</string>
+    <string name="clip_shots_sub">Gboard 只認得名稱含「Screenshot」的資料夾。開啟後，存在「截屏」「截圖」等資料夾的螢幕截圖也會進入剪貼簿</string>
+    <string name="clip_group_photos">相片</string>
+    <string name="clip_photo_title">拍照後存入剪貼簿</string>
+    <string name="clip_photo_sub">用相機拍的相片也會出現在剪貼簿裡</string>
+    <string name="clip_photo_limit_title">相片單獨設定上限</string>
+    <string name="clip_photo_limit_sub">關閉時，相片與螢幕截圖共用上限</string>
+    <string name="clip_images_note">需要允許 Gboard 存取所有相片。螢幕截圖和相片不會另存一份，從剪貼簿移除也不會刪除相簿裡的原圖。單獨設定上限需同時開啟「保留更久、儲存更多」。</string>
 
     <!-- Theme accent -->
     <string name="accent_title">主題強調色</string>
@@ -102,9 +115,6 @@
     <string name="accent_image_fallback_note">取不到的話，鍵盤會改用系統取色</string>
     <string name="accent_section_pick">選擇顏色</string>
     <string name="accent_hex_label">十六進位</string>
-    <string name="accent_section_entry">入口</string>
-    <string name="accent_entry_title">在 Gboard 設定中顯示入口</string>
-    <string name="accent_entry_sub">加在 Gboard 設定首頁「主題」下方，重新啟動 Gboard 後出現</string>
     <string name="accent_apply">套用</string>
     <string name="accent_summary_wallpaper">跟隨系統 · %1$s</string>
     <string name="accent_summary_image">主題圖片 · %1$s</string>
@@ -131,18 +141,19 @@
     <string name="status_name_clip_retention">剪貼簿：保留時間</string>
     <string name="status_name_clip_count">剪貼簿：清單筆數</string>
     <string name="status_name_clip_cleanup">剪貼簿：過期清理</string>
+    <string name="status_name_clip_images">剪貼簿：相片與螢幕截圖</string>
     <string name="status_name_accent_color">主題：強調色</string>
-    <string name="status_name_accent_entry">主題：Gboard 設定入口</string>
     <string name="status_name_ja_flick">日語：12 鍵滑動提示</string>
     <string name="status_name_ja_halfwidth">日語：字母、數字預設半形</string>
     <string name="status_name_py_time">拼音：打 shijian / riqi 出現時間和日期</string>
     <string name="status_name_py_dot">拼音：數字後「。」鍵變「.」</string>
     <string name="status_name_py_calc">拼音：算式直接出結果</string>
+    <string name="status_name_nine_digits">九鍵：數字移到字母下方</string>
     <string name="status_name_py_caps_filter">拼音：大寫時只出原文</string>
     <string name="status_name_py_preview_nospace">拼音：輸入框內去掉空格</string>
     <string name="status_name_py_caps_commit">拼音：符號、Enter 直接送出原文</string>
     <string name="status_name_py_caps_digits">拼音：數字接著打</string>
-    <string name="status_name_py_trad">繁體拼音</string>
+    <string name="status_name_py_trad">繁體中文：拼音</string>
 
     <!-- Status item details -->
     <string name="status_detail_class_not_found">找不到類別</string>
@@ -194,6 +205,8 @@
     <string name="pref_floating_nav_summary">底部導覽列改成懸浮的膠囊樣式</string>
     <string name="pref_nav_blur">模糊</string>
     <string name="pref_nav_blur_summary">懸浮底欄後面的內容模糊顯示（Android 13 以上）</string>
+    <string name="gboard_entry_title">在 Gboard 設定中顯示入口</string>
+    <string name="gboard_entry_sub">在 Gboard 設定首頁的「關於」上方新增一項，點一下即可開啟本應用程式。重新開啟 Gboard 設定後生效</string>
     <string name="settings_section_general">一般</string>
     <string name="settings_section_update">更新</string>
     <string name="settings_section_about">關於</string>
@@ -217,4 +230,19 @@
     <plurals name="features_on"><item quantity="other">已開啟 %1$d / %2$d 項</item></plurals>
     <string name="settings_donate">捐贈</string>
     <string name="settings_license">開源授權</string>
+    <string name="kb_height_title">統一鍵盤高度</string>
+    <string name="kb_height_sub">所有語言的所有鍵盤都補到同一個高度，以用過的最高的鍵盤為準，切換時不再忽高忽低</string>
+    <string name="blind_title">盲打模式</string>
+    <string name="blind_sub">依類別隱藏按鍵上的文字和圖示</string>
+    <string name="blind_section">隱藏的內容</string>
+    <string name="blind_letters_title">隱藏字母和假名鍵</string>
+    <string name="blind_letters_sub">包括注音和倉頡按鍵，以及這些按鍵角落的小字</string>
+    <string name="blind_digits_title">隱藏數字鍵</string>
+    <string name="blind_digits_sub">主鍵盤上的數字列</string>
+    <string name="blind_symbols_title">隱藏符號鍵</string>
+    <string name="blind_symbols_sub">主鍵盤上的逗號、句號等標點</string>
+    <string name="blind_others_title">隱藏其他按鍵</string>
+    <string name="blind_others_sub">空格、Enter、刪除、大小寫和鍵盤切換等按鍵</string>
+    <string name="blind_note">鍵盤上方的工具列，以及數字頁和符號頁中的數字與符號一律顯示。手寫鍵盤不受影響。</string>
+    <string name="status_name_blind">盲打模式</string>
 </resources>

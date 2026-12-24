@@ -21,14 +21,14 @@
     <string name="main_footer_note">LSPosed で本モジュールを有効にし、スコープで Gboard を選択してください。</string>
 
     <!-- Sub pages -->
-    <string name="sub_simp_pinyin">簡体字ピンイン</string>
-    <string name="sub_trad_pinyin">繁体字ピンイン</string>
+    <string name="sub_simp_pinyin">簡体字中国語</string>
+    <string name="sub_trad_pinyin">繁体字中国語</string>
     <string name="sub_japanese">日本語</string>
     <string name="sub_clipboard">クリップボード</string>
 
     <!-- Pinyin settings -->
-    <string name="sub_simp_pinyin_header">簡体字中国語 · ピンイン QWERTY</string>
-    <string name="sub_trad_pinyin_header">繁体字中国語 · ピンイン</string>
+    <string name="sub_simp_pinyin_header">ピンイン QWERTY</string>
+    <string name="sub_trad_pinyin_header">ピンイン</string>
     <string name="sub_py_caps_filter_title">大文字を含むときは入力どおりだけ表示</string>
     <string name="sub_py_caps_filter_sub">大文字を含む入力では英語の予測候補を出さず、入力した文字列だけを表示します。スペースやタップでそのまま確定します</string>
     <string name="sub_py_caps_commit_title">記号・Enter でそのまま確定</string>
@@ -44,6 +44,8 @@
     <string name="sub_py_dot_sub">数字を打った直後、右下の「。」キーが「.」になり 3.14 などが打ちやすくなります。他のキーや削除で元に戻ります</string>
     <string name="sub_py_calc_title">数式の計算結果を候補に表示</string>
     <string name="sub_py_calc_sub">12*3.5+8= と打つと候補に計算結果が出ます。タップすると = の後ろに続きます</string>
+    <string name="sub_py_nine_title">9キーの数字を文字の下に表示</string>
+    <string name="sub_py_nine_sub">9キーのピンイン・筆画キーボードで、小さい数字をキーの右上ではなく文字の真下に表示します。スペースキーの 0 は文字の右に表示します</string>
     <string name="sub_py_caps_note">上の 4 項目は大文字を打ったときだけ有効です。小文字のみのピンインは通常どおりです。</string>
 
     <!-- Japanese settings -->
@@ -79,6 +81,17 @@
     <string name="clip_max_dialog_title">件数を指定</string>
     <string name="clip_max_dialog_label">件数（1〜9999）</string>
     <string name="clip_note">ピン留めした項目は期限切れになりません。</string>
+    <string name="clip_group_images">画像</string>
+    <string name="clip_img_title">画像の上限を個別に設定</string>
+    <string name="clip_img_sub">コピーした画像とスクリーンショットをテキストとは別に数え、保持期間と件数を個別に設定します</string>
+    <string name="clip_shots_title">他のスクリーンショット用フォルダも認識</string>
+    <string name="clip_shots_sub">Gboard は名前に「Screenshot」を含むフォルダだけを認識します。有効にすると、中国語名など別の名前のフォルダにあるスクリーンショットもクリップボードに入ります</string>
+    <string name="clip_group_photos">写真</string>
+    <string name="clip_photo_title">撮影した写真をクリップボードに保存</string>
+    <string name="clip_photo_sub">カメラで撮影した写真もクリップボードに表示されます</string>
+    <string name="clip_photo_limit_title">写真の上限を個別に設定</string>
+    <string name="clip_photo_limit_sub">オフのときは、スクリーンショットと上限を共有します</string>
+    <string name="clip_images_note">Gboard にすべての写真へのアクセスを許可する必要があります。スクリーンショットと写真は複製されず、クリップボードから削除しても元の画像は残ります。上限の個別設定には「保持期間と保存件数を延長」も有効にしてください。</string>
 
     <!-- Theme accent -->
     <string name="accent_title">テーマのアクセントカラー</string>
@@ -102,9 +115,6 @@
     <string name="accent_image_fallback_note">取得できない場合、キーボードはシステムカラーを使用します</string>
     <string name="accent_section_pick">色を選択</string>
     <string name="accent_hex_label">16進数</string>
-    <string name="accent_section_entry">設定項目</string>
-    <string name="accent_entry_title">Gboard 設定に項目を追加</string>
-    <string name="accent_entry_sub">Gboard 設定の「テーマ」の下に追加します。Gboard の再起動後に表示されます</string>
     <string name="accent_apply">適用</string>
     <string name="accent_summary_wallpaper">システム · %1$s</string>
     <string name="accent_summary_image">テーマ画像 · %1$s</string>
@@ -131,18 +141,19 @@
     <string name="status_name_clip_retention">クリップボード：保持期間</string>
     <string name="status_name_clip_count">クリップボード：保存件数</string>
     <string name="status_name_clip_cleanup">クリップボード：期限切れ削除</string>
+    <string name="status_name_clip_images">クリップボード：写真とスクリーンショット</string>
     <string name="status_name_accent_color">テーマ：アクセントカラー</string>
-    <string name="status_name_accent_entry">テーマ：Gboard 設定の項目</string>
     <string name="status_name_ja_flick">日本語：12キーフリック表示</string>
     <string name="status_name_ja_halfwidth">日本語：英数字をデフォルトで半角</string>
     <string name="status_name_py_time">ピンイン：shijian / riqi で時刻・日付</string>
     <string name="status_name_py_dot">ピンイン：数字の後ろで「。」を「.」に変更</string>
     <string name="status_name_py_calc">ピンイン：数式の計算結果</string>
+    <string name="status_name_nine_digits">9キー：数字を文字の下に表示</string>
     <string name="status_name_py_caps_filter">ピンイン：大文字を含むときは入力どおりだけ表示</string>
     <string name="status_name_py_preview_nospace">ピンイン：入力欄のスペースを削除</string>
     <string name="status_name_py_caps_commit">ピンイン：記号・Enter でそのまま確定</string>
     <string name="status_name_py_caps_digits">ピンイン：数字を続けて入力</string>
-    <string name="status_name_py_trad">繁体字ピンイン</string>
+    <string name="status_name_py_trad">繁体字中国語：ピンイン</string>
 
     <!-- Status item details -->
     <string name="status_detail_class_not_found">クラスが見つかりません</string>
@@ -194,6 +205,8 @@
     <string name="pref_floating_nav_summary">下部のナビバーを浮いたカプセル型にします</string>
     <string name="pref_nav_blur">ぼかし</string>
     <string name="pref_nav_blur_summary">フローティングバーの背後をぼかします（Android 13 以降）</string>
+    <string name="gboard_entry_title">Gboard の設定に項目を表示</string>
+    <string name="gboard_entry_sub">Gboard の設定の「アプリについて」の上に、このアプリを開く項目を追加します。Gboard の設定を開き直すと反映されます</string>
     <string name="settings_section_general">一般</string>
     <string name="settings_section_update">アップデート</string>
     <string name="settings_section_about">について</string>
@@ -217,4 +230,19 @@
     <plurals name="features_on"><item quantity="other">%1$d / %2$d 件オン</item></plurals>
     <string name="settings_donate">寄付</string>
     <string name="settings_license">ライセンス</string>
+    <string name="kb_height_title">キーボードの高さを揃える</string>
+    <string name="kb_height_sub">すべての言語のすべてのキーボードを、使用した中で最も高いキーボードに揃えます。切り替えても高さが変わりません</string>
+    <string name="blind_title">ブラインドタッチ</string>
+    <string name="blind_sub">キーの文字とアイコンを種類ごとに非表示にします</string>
+    <string name="blind_section">非表示にするキー</string>
+    <string name="blind_letters_title">英字・かなキーを非表示</string>
+    <string name="blind_letters_sub">注音・倉頡のキーと、キーの隅にある小さい文字も含みます</string>
+    <string name="blind_digits_title">数字キーを非表示</string>
+    <string name="blind_digits_sub">メインキーボードの数字行が対象です</string>
+    <string name="blind_symbols_title">記号キーを非表示</string>
+    <string name="blind_symbols_sub">メインキーボードの読点や句点などが対象です</string>
+    <string name="blind_others_title">その他のキーを非表示</string>
+    <string name="blind_others_sub">スペース、Enter、削除、Shift、キーボード切り替えなどのキーが対象です</string>
+    <string name="blind_note">キーボード上部のツールバーと、数字・記号ページの数字や記号は常に表示されます。手書き入力には適用されません。</string>
+    <string name="status_name_blind">ブラインドタッチ</string>
 </resources>

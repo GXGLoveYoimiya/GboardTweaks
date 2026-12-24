@@ -10,7 +10,7 @@ Every feature has its own toggle and is off by default; enable what you need in 
 
 ## Features
 
-### Pinyin (Simplified & Traditional)
+### Chinese (Simplified & Traditional)
 
 - **Only show what you typed when uppercase**: When your input contains uppercase letters, the candidate bar only shows what you typed without English suggestions.
 - **Commit raw text on punctuation or Enter**: When uppercase letters are present, pressing punctuation or Enter commits the raw text first without spaces.
@@ -19,6 +19,7 @@ Every feature has its own toggle and is off by default; enable what you need in 
 - **Time and date**: Type shijian / riqi to show the current time or today's date in the candidate bar, with more formats when expanded.
 - **Turn 「。」 into 「.」 after digits**: Right after typing a digit, the 「。」 key changes to 「.」 for easier decimal input.
 - **Calculate expressions**: Type `12*3.5+8=` to show the calculated result in the candidate bar.
+- **Move 9-key digits below letters** (Simplified only): On the 9-key Pinyin and Stroke keyboards, small digits appear centered below the letters instead of in the top-right corner. On the space bar, 0 appears to the right of the text.
 
 ### Japanese
 
@@ -29,14 +30,19 @@ Every feature has its own toggle and is off by default; enable what you need in 
 
 - **Keep longer & save more**: Gboard normally keeps items for 1 hour and shows only the 5 most recent items. When enabled, you can configure the retention time and max saved items, and pin up to 500 items.
 - **Move to top on paste**: Tapping an item in the clipboard to paste moves it to the top the next time you open the clipboard.
+- **Separate limits for images**: Copied images and screenshots are counted separately from text, with their own retention time and item limit.
+- **Save new photos to the clipboard**: Photos you take with the camera also appear in the clipboard. They can share the limits with screenshots or have their own.
+- **Recognize more screenshot folders**: Screenshots in folders with other names, such as Chinese ones, are saved to the clipboard too.
 
 ### Theme
 
 - **Theme accent color**: Only applies to custom image themes, changing the color of the Enter key, active keys, indicators, and similar elements. The color can follow Gboard default, follow system color, be extracted from the theme image, or use a custom color, with Light, Medium, and Dark tones.
-- Optionally add an entry below "Theme" in Gboard settings to open these settings directly.
 
 ### Other
 
+- **Blind typing**: Hide labels and icons on the keys you choose, with separate switches for letter and kana keys, number keys, symbol keys, and other keys. Works on Simplified Chinese, Traditional Chinese, Japanese, and English keyboards. The toolbar, and the numbers and symbols on the number and symbol pages, always stay visible. Handwriting is not affected.
+- **Match keyboard heights**: All keyboards in every language are raised to the height of the tallest one you use, so the height no longer changes when you switch.
+- **Show entry in Gboard settings**: Optional. Adds an item above "About" in Gboard settings that opens this module.
 - **Self-check**: Check whether each feature works on your current Gboard version. Useful to verify after a Gboard update.
 - **Interface language**: Supports 简体中文, 繁體中文, 日本語, and English. Follows system by default, or can be selected manually on the Settings page.
 
